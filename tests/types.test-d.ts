@@ -1,4 +1,4 @@
-import { expectTypeOf, it } from 'vitest';
+import { expect, expectTypeOf, it } from 'vitest';
 import { createClient, many, repeat } from '../src/index.js';
 import { schema, type Shop } from './shop.js';
 
@@ -56,4 +56,45 @@ it('takes nothing the server has not', () => {
   sync.read('book', {}, { title: true });
   // @ts-expect-error the argument of a link is of another type
   sync.read('books', {}, { reviews: many({ limit: 1, args: { rating: 'a' } }, { text: true }) });
+});
+
+it('knows the commands', () => {
+  const run = sync.run('countBooks', {});
+
+  expectTypeOf(run.done).toEqualTypeOf<Promise<number>>();
+  expectTypeOf(sync.newId('book')).toEqualTypeOf<string>();
+  expect(() => sync.run('closeShop'));
+  // @ts-expect-error the arguments must be there
+  expect(() => sync.run('renameBook'));
+  // @ts-expect-error there is no such command
+  expect(() => sync.run('burn', {}));
+  // @ts-expect-error the argument must be there
+  expect(() => sync.run('renameBook', { id: 1 }));
+  // @ts-expect-error the argument is of another type
+  expect(() => sync.run('renameBook', { id: 1, title: 5 }));
+  // @ts-expect-error there is no such type
+  expect(() => sync.newId('shop'));
+});
+
+it('knows the effects', () => {
+  createClient<Shop>({
+    schema,
+    effects: {
+      createBook: (draft, { id, title }) => {
+        expectTypeOf(title).toEqualTypeOf<string>();
+        draft.create('book', id, { title, author: 1, reviews: [1] });
+        draft.update('book', id, ({ cost }) => ({ cost }));
+        draft.read('books', ({ genre }) => genre === 'sf').append(id);
+        draft.list('book', id, 'reviews', ({ rating }) => rating === 5).append(id);
+        // @ts-expect-error there is no such field
+        draft.update('book', id, { titel: title });
+        // @ts-expect-error there is no such read
+        draft.read('boks');
+        // @ts-expect-error it is not a list
+        draft.list('book', id, 'author');
+      },
+      // @ts-expect-error there is no such command
+      burn: () => undefined,
+    },
+  });
 });

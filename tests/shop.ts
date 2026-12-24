@@ -22,6 +22,17 @@ export interface Shop {
     authors: { returns: 'author'; list: true };
     comments: { returns: 'comment'; list: true };
   };
+  commands: {
+    createBook: { args: { id: string; title: string; author?: number | string | null } };
+    renameBook: { args: { id: number | string; title: string } };
+    reviseBook: { args: { id: number | string } };
+    joinBooks: { args: { ids: (number | string)[] } };
+    continueBook: { args: { id: number | string; after: number | string } };
+    createReview: { args: { id: string; book: number | string; text: string } };
+    createEdition: { args: { id: string; book: number | string; year: number } };
+    countBooks: { result: number };
+    closeShop: object;
+  };
 }
 
 export const schema = JSON.parse(readFileSync(new URL('./protocol/schema.json', import.meta.url), 'utf8')) as Schema;

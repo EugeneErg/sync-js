@@ -82,3 +82,41 @@ export interface ErrorAnswer {
 }
 
 export type PortionAnswer = FullAnswer | DeltaAnswer | SameAnswer | ErrorAnswer;
+
+/** What the client knows of its commands when it asks for data. */
+export interface Known {
+  readonly client: string;
+  /** The last command it has given a number to. */
+  readonly since: number;
+  /** Those up to it whose outcome it does not know. */
+  readonly waiting: readonly number[];
+}
+
+export interface SeenRecord {
+  readonly t: string;
+  readonly k: string;
+  readonly version: Json;
+  /** The commands of this client the version does not hold yet. */
+  readonly own: readonly number[];
+}
+
+export interface SentCommand {
+  readonly seq: number;
+  readonly name: string;
+  readonly args: Readonly<Record<string, Json>>;
+  readonly seen?: readonly SeenRecord[];
+}
+
+export type Outcome =
+  | { readonly seq: number; readonly status: 'done'; readonly ids: Readonly<Record<string, string>>; readonly result: Json; readonly topics: readonly string[] }
+  | { readonly seq: number; readonly status: 'rejected'; readonly error: PortionError };
+
+export interface CommandsAnswer {
+  readonly outcomes: readonly Outcome[];
+  readonly failed: readonly { readonly seq: number; readonly error: PortionError }[];
+}
+
+export interface ReadsAnswer {
+  readonly outcomes?: readonly Outcome[] | null;
+  readonly reads: Readonly<Record<string, PortionAnswer>>;
+}

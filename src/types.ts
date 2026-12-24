@@ -1,3 +1,4 @@
+import type { DraftList } from './effects.js';
 import type { Many, Repeat } from './selection.js';
 
 /**
@@ -14,11 +15,19 @@ import type { Many, Repeat } from './selection.js';
  *         };
  *       };
  *       reads: { books: { returns: 'book'; list: true; args: { genre?: string } } };
+ *       commands: { renameBook: { args: { id: number | string; title: string } }; countBooks: { result: number } };
  *     }
  */
 export interface Shape {
   readonly types: Readonly<Record<string, TypeShape>>;
   readonly reads: Readonly<Record<string, ReadShape>>;
+  readonly commands?: Readonly<Record<string, CommandShape>>;
+}
+
+export interface CommandShape {
+  readonly args?: object;
+  /** What `done` gives. */
+  readonly result?: unknown;
 }
 
 export interface TypeShape {
@@ -79,6 +88,8 @@ export type Selected<S, T, Chosen> = Part<TypeOf<S, T>, 'key'> &
   Version<S, T> & {
     /** The key as a text: for the rows of a list on a screen. */
     readonly $key: string;
+    /** The user has changed it, and the server has not told of it yet. */
+    readonly $pending: boolean;
   } & { readonly [Name in keyof Chosen]: Name extends keyof Fields<S, T> ? Fields<S, T>[Name] : Linked<S, T, Name, Chosen, Chosen[Name]> };
 
 type Linked<S, T, Name, Around, Chosen> = Base<Name> extends keyof Manies<S, T>
@@ -94,3 +105,29 @@ export type Returned<S, Name extends ReadName<S>> = Part<Reads<S>[Name], 'return
 export type ReadData<S, Name extends ReadName<S>, Chosen> = Reads<S>[Name] extends { readonly list: true }
   ? readonly Selected<S, Returned<S, Name>, Chosen>[]
   : Selected<S, Returned<S, Name>, Chosen> | null;
+
+type Commands<S> = S extends { readonly commands: infer C } ? C : never;
+export type CommandName<S> = keyof Commands<S> & string;
+export type CommandArguments<S, Name extends CommandName<S>> = Part<Commands<S>[Name], 'args'>;
+/** Arguments that need not be given when none of them is required. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- nothing at all is what is asked about
+export type MaybeNone<A> = {} extends A ? [args?: A] : [args: A];
+export type CommandResult<S, Name extends CommandName<S>> = Commands<S>[Name] extends { readonly result: infer R } ? R : null;
+export type TypeName<S> = keyof Types<S> & string;
+
+/** What a program may give for the fields of a record: a link is the key of its record. */
+type Given<S, T> = { readonly [Name in keyof Fields<S, T>]?: Fields<S, T>[Name] } & { readonly [Name in keyof One<S, T>]?: number | string | null } & {
+  readonly [Name in keyof Manies<S, T>]?: readonly (number | string)[];
+};
+
+/** The data on the screen, for the effect of a command. See {@link Draft}. */
+export interface TypedDraft<S> {
+  create<T extends TypeName<S>>(type: T, id: number | string, fields: Given<S, T>): void;
+  update<T extends TypeName<S>>(type: T, id: number | string, fields: Given<S, T> | ((old: Partial<Fields<S, T>> & Partial<One<S, T>>) => Given<S, T>)): void;
+  remove(type: TypeName<S>, id: number | string): void;
+  read<Name extends ReadName<S>>(name: Name, matches?: (args: ReadArguments<S, Name>) => boolean): DraftList;
+  list<T extends TypeName<S>>(type: T, id: number | string, field: keyof Manies<S, T> & string, matches?: (args: Readonly<Record<string, unknown>>) => boolean): DraftList;
+}
+
+/** What to show at once for a command, by its name. */
+export type Effects<S> = { readonly [Name in CommandName<S>]?: (draft: TypedDraft<S>, args: CommandArguments<S, Name>) => void };

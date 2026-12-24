@@ -52,6 +52,8 @@ export interface Plan {
   readonly links: ReadonlyMap<string, LinkPlan>;
   readonly values: readonly string[];
   readonly sent: Readonly<Record<string, Selected>>;
+  /** What the lists inside were asked for with, by the type and the name. */
+  readonly arguments: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
 }
 
 export interface LinkPlan {
@@ -71,6 +73,7 @@ export function planned(schema: Schema, type: string, selection: Selection): Pla
   const values: string[] = [];
   const links = new Map<string, LinkPlan>();
   const sent: Record<string, Selected> = {};
+  const given = new Map<string, Readonly<Record<string, unknown>>>();
 
   for (const [name, chosen] of Object.entries(selection)) {
     const base = name.replace(/~.*$/, '');
@@ -110,6 +113,8 @@ export function planned(schema: Schema, type: string, selection: Selection): Pla
       throw new WrongRead(`${place} has no pages.`);
     }
 
+    given.set(`${type} ${name}`, (options.args ?? {}) as Readonly<Record<string, unknown>>);
+    inner?.arguments.forEach((one, place) => given.set(place, one));
     links.set(name, { isMany, plan: inner });
     sent[name] = {
       ...(base === name ? {} : { field: base }),
@@ -119,7 +124,7 @@ export function planned(schema: Schema, type: string, selection: Selection): Pla
     };
   }
 
-  return { type, key: described.key.name, isNumber: described.key.type === 'integer', version: described.version?.name ?? null, links, values, sent };
+  return { type, key: described.key.name, isNumber: described.key.type === 'integer', version: described.version?.name ?? null, links, values, sent, arguments: given };
 }
 
 export type SentArguments = Readonly<Record<string, Json>>;

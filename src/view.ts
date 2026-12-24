@@ -1,8 +1,18 @@
 import { type Content, type Entry, entryId, Reference, type Value } from './content.js';
+import { isTemporary } from './ids.js';
 import type { Plan } from './selection.js';
 
 /** A record as the program sees it. */
-export type Shown = Readonly<Record<string, unknown>> & { readonly $key: string };
+export type Shown = Readonly<Record<string, unknown>> & { readonly $key: string; readonly $pending: boolean };
+
+/** What is known of the records besides their data. */
+export interface Marks {
+  readonly pending: ReadonlySet<string>;
+  /** The key by which the screen has known the record from the beginning. */
+  first(type: string, key: string): string;
+}
+
+export const UNMARKED: Marks = { pending: new Set(), first: (_, key) => key };
 
 interface Bounds {
   readonly more: boolean;
@@ -16,8 +26,8 @@ export function hasMore(list: readonly unknown[]): boolean {
 }
 
 /** The records at the root of a portion, in their order. */
-export function shown(content: Content, plan: Plan): readonly Shown[] {
-  const viewer = new Viewer(content.entries);
+export function shown(content: Content, plan: Plan, marks: Marks = UNMARKED): readonly Shown[] {
+  const viewer = new Viewer(content.entries, marks);
 
   return (Array.isArray(content.root) ? (content.root as readonly Value[]) : [content.root])
     .map((one) => viewer.link(one, plan))
@@ -30,7 +40,10 @@ class Viewer {
   /** Whether the record being made is cut somewhere, for it stands inside of itself. */
   private isCut = false;
 
-  constructor(private readonly entries: ReadonlyMap<string, Entry>) {}
+  constructor(
+    private readonly entries: ReadonlyMap<string, Entry>,
+    private readonly marks: Marks,
+  ) {}
 
   /** null: there is no such record for this user; undefined: the chain has been cut, and there is more. */
   link(value: Value | undefined, plan: Plan, around: ReadonlySet<string> = new Set()): Shown | null | undefined {
@@ -54,7 +67,11 @@ class Viewer {
     const wasCut = this.isCut;
     const isInside = around.has(id);
     const inside = new Set(around).add(id);
-    const record: Record<string, unknown> = { $key: entry.key, [plan.key]: plan.isNumber ? Number(entry.key) : entry.key };
+    const record: Record<string, unknown> = {
+      $key: this.marks.first(entry.type, entry.key),
+      $pending: this.marks.pending.has(id),
+      [plan.key]: plan.isNumber && !isTemporary(entry.key) ? Number(entry.key) : entry.key,
+    };
     this.isCut = isInside;
 
     for (const name of plan.version === null ? plan.values : [plan.version, ...plan.values]) {

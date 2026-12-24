@@ -1,44 +1,26 @@
-import { type AskedPortion, type PortionAnswer, PROTOCOL } from './protocol.js';
+import { type Connection, pause, type RequestFailure } from './connection.js';
+import { Horizon } from './horizon.js';
+import type { AskedPortion, Known, Outcome, PortionAnswer, ReadsAnswer } from './protocol.js';
 
 const TOGETHER = 10; // ms: what is asked for meanwhile goes in one request
-const LONGEST_PAUSE = 60_000;
-
-/** The whole request has failed: there is no connection, or the server has refused it. */
-export class RequestFailure extends Error {
-  override readonly name = 'RequestFailure';
-
-  /**
-   * @param status 0 without an answer
-   * @param code   by which a program knows it: "unauthenticated", "no_connection"
-   * @param after  ms to wait, when the server says so
-   */
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-    readonly after: number | null = null,
-  ) {
-    super(message);
-  }
-
-  get isPassing(): boolean {
-    return this.status === 0 || this.status === 429 || this.status >= 500;
-  }
-}
-
 /** Somebody who waits for a portion. */
 export interface Asking {
   /** Made when the request goes, and again if it is repeated; null when it is needed no more. */
   asked(): AskedPortion | null;
-  answered(answer: PortionAnswer): void;
+  /** @param horizon which commands the data hold */
+  answered(answer: PortionAnswer, horizon: Horizon): void;
   /** @param isLast nothing will be repeated by itself */
   failed(failure: RequestFailure, isLast: boolean): void;
 }
 
-export interface Connection {
-  readonly url: string;
-  readonly fetch: typeof fetch;
-  readonly headers: () => HeadersInit | Promise<HeadersInit>;
+/** What the exchange tells of. */
+export interface Told {
+  /** What the client knows of its commands now; null, when the server does none. */
+  known(): Known | null;
+  /** Before the data that came with them. */
+  learned(outcomes: readonly Outcome[]): void;
+  /** After all the portions of an answer have been told. */
+  settled(): void;
 }
 
 /** Sends what is asked for, packed together, until it is answered. */
@@ -47,10 +29,12 @@ export class Exchange {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private failures = 0;
 
-  /** @param settled is called after all the portions of an answer have been told */
+  /** What was known when the requests that are on their way were sent. */
+  private readonly underway = new Set<Horizon>();
+
   constructor(
     private readonly connection: Connection,
-    private readonly settled: () => void,
+    private readonly told: Told,
   ) {}
 
   ask(asking: Asking): void {
@@ -67,6 +51,11 @@ export class Exchange {
       clearTimeout(this.timer);
       this.go();
     }
+  }
+
+  /** Whether every answer on its way will hold the command. */
+  holds(seq: number): boolean {
+    return [...this.underway].every((horizon) => horizon.has(seq));
   }
 
   close(): void {
@@ -99,18 +88,26 @@ export class Exchange {
       return;
     }
 
-    let answers: Readonly<Record<string, PortionAnswer>>;
+    const known = this.told.known();
+    const before = new Horizon(known);
+    this.underway.add(before);
+    let answer: ReadsAnswer;
 
     try {
-      answers = await this.request(reads);
+      answer = await this.connection.post<ReadsAnswer>('/read', { ...known, reads }, 'reads');
     } catch (failure) {
+      this.underway.delete(before);
       this.failed(failure as RequestFailure, [...asked.values()]);
-      this.settled();
+      this.told.settled();
 
       return;
     }
 
+    const { outcomes, reads: answers } = answer;
+    const horizon = new Horizon(known, outcomes ?? []);
+    this.underway.delete(before);
     this.failures = 0;
+    this.told.learned(outcomes ?? []);
 
     for (const [name, asking] of asked) {
       const answer = answers[name] ?? { kind: 'error', error: { code: 'internal', detail: 'The server has not answered this.' } };
@@ -118,11 +115,11 @@ export class Exchange {
       if (asked.size > 1 && answer.kind === 'error' && ['too_many', 'too_heavy'].includes(answer.error.code)) {
         void this.send([asking]); // alone it may fit
       } else {
-        asking.answered(answer);
+        asking.answered(answer, horizon);
       }
     }
 
-    this.settled();
+    this.told.settled();
   }
 
   private failed(failure: RequestFailure, pack: readonly Asking[]): void {
@@ -144,37 +141,4 @@ export class Exchange {
       this.timer = setTimeout(() => { this.go(); }, Math.max(pause(this.failures++), failure.after ?? 0));
     }
   }
-
-  /** @throws RequestFailure and nothing else */
-  private async request(reads: Readonly<Record<string, AskedPortion>>): Promise<Readonly<Record<string, PortionAnswer>>> {
-    let response: Response;
-
-    try {
-      const headers = new Headers(await this.connection.headers());
-      headers.set('Content-Type', 'application/json');
-      headers.set('Sync-Protocol', PROTOCOL);
-      response = await this.connection.fetch(`${this.connection.url}/read`, { method: 'POST', headers, body: JSON.stringify({ reads }) });
-    } catch (error) {
-      throw new RequestFailure(0, 'no_connection', error instanceof Error ? error.message : 'There is no connection.');
-    }
-
-    const body = (await response.json().catch(() => null)) as { reads?: Readonly<Record<string, PortionAnswer>>; code?: string; detail?: string } | null;
-
-    if (!response.ok) {
-      const seconds = Number(response.headers.get('Retry-After') ?? NaN);
-
-      throw new RequestFailure(response.status, body?.code ?? 'unknown', body?.detail ?? `The server has answered ${String(response.status)}.`, Number.isNaN(seconds) ? null : seconds * 1000);
-    }
-
-    if (body?.reads === undefined) {
-      throw new RequestFailure(0, 'no_connection', 'What has answered is not the server of sync.');
-    }
-
-    return body.reads;
-  }
-}
-
-/** 1, 2, 4 … 60 seconds, and up to a half more by chance: or all would come at one moment. */
-export function pause(failures: number): number {
-  return Math.min(1000 * 2 ** failures, LONGEST_PAUSE) * (1 + Math.random() / 2);
 }

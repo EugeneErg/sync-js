@@ -1,0 +1,250 @@
+{
+    "about": "What waits for a failed command: the same record under a temporary and under a real id, the same command without keys, a chain; what only mentions the record does not wait.",
+    "user": "anna",
+    "steps": [
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 1,
+                        "name": "createBook",
+                        "args": {
+                            "id": "tmp_1111111111111111111111",
+                            "title": "New"
+                        }
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "done",
+                        "ids": {
+                            "tmp_1111111111111111111111": "6"
+                        },
+                        "result": null,
+                        "topics": [
+                            "books"
+                        ]
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 1,
+                "createBook": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 2,
+                        "name": "breakBook",
+                        "args": {
+                            "id": "6"
+                        }
+                    },
+                    {
+                        "seq": 3,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "tmp_1111111111111111111111",
+                            "title": "Waits"
+                        }
+                    },
+                    {
+                        "seq": 4,
+                        "name": "createReview",
+                        "args": {
+                            "id": "tmp_2222222222222222222222",
+                            "book": "6",
+                            "text": "Does not wait"
+                        }
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 4,
+                        "status": "done",
+                        "ids": {
+                            "tmp_2222222222222222222222": "35"
+                        },
+                        "result": null,
+                        "topics": [
+                            "book:6"
+                        ]
+                    }
+                ],
+                "failed": [
+                    {
+                        "seq": 2,
+                        "error": {
+                            "code": "internal",
+                            "detail": "The server failed to do this."
+                        }
+                    }
+                ]
+            },
+            "calls": {
+                "lookup book": 1,
+                "breakBook": 1,
+                "createReview": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 5,
+                        "name": "breakShop"
+                    },
+                    {
+                        "seq": 6,
+                        "name": "breakShop"
+                    },
+                    {
+                        "seq": 7,
+                        "name": "countBooks"
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 7,
+                        "status": "done",
+                        "ids": {},
+                        "result": 6,
+                        "topics": []
+                    }
+                ],
+                "failed": [
+                    {
+                        "seq": 5,
+                        "error": {
+                            "code": "internal",
+                            "detail": "The server failed to do this."
+                        }
+                    }
+                ]
+            },
+            "calls": {
+                "breakShop": 1,
+                "countBooks": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 8,
+                        "name": "breakBook",
+                        "args": {
+                            "id": "1"
+                        }
+                    },
+                    {
+                        "seq": 9,
+                        "name": "continueBook",
+                        "args": {
+                            "id": "1",
+                            "after": "1"
+                        }
+                    },
+                    {
+                        "seq": 10,
+                        "name": "continueBook",
+                        "args": {
+                            "id": "2",
+                            "after": "1"
+                        }
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 10,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:2"
+                        ]
+                    }
+                ],
+                "failed": [
+                    {
+                        "seq": 8,
+                        "error": {
+                            "code": "internal",
+                            "detail": "The server failed to do this."
+                        }
+                    }
+                ]
+            },
+            "calls": {
+                "lookup book": 3,
+                "breakBook": 1,
+                "continueBook": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 11,
+                        "name": "continueBook",
+                        "args": {
+                            "id": "2",
+                            "after": "404"
+                        }
+                    },
+                    {
+                        "seq": 12,
+                        "name": "breakBook",
+                        "args": {
+                            "id": "2"
+                        }
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 11,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:2"
+                        ]
+                    }
+                ],
+                "failed": [
+                    {
+                        "seq": 12,
+                        "error": {
+                            "code": "internal",
+                            "detail": "The server failed to do this."
+                        }
+                    }
+                ]
+            },
+            "calls": {
+                "lookup book": 3,
+                "continueBook": 1,
+                "breakBook": 1
+            }
+        }
+    ]
+}

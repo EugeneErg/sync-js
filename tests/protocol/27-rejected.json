@@ -1,0 +1,253 @@
+{
+    "about": "A rejected command leaves no trace but its outcome; what depends on the record it had to create is rejected too, the others are done.",
+    "user": "anna",
+    "steps": [
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 1,
+                        "name": "createBook",
+                        "args": {
+                            "id": "tmp_1111111111111111111111",
+                            "title": "taken"
+                        }
+                    },
+                    {
+                        "seq": 2,
+                        "name": "createReview",
+                        "args": {
+                            "id": "tmp_2222222222222222222222",
+                            "book": "tmp_1111111111111111111111",
+                            "text": "Good"
+                        }
+                    },
+                    {
+                        "seq": 3,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "1",
+                            "title": "Dune, 1965"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "version": 1,
+                                "own": []
+                            }
+                        ]
+                    },
+                    {
+                        "seq": 4,
+                        "name": "closeShop"
+                    },
+                    {
+                        "seq": 5,
+                        "name": "fly"
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "rejected",
+                        "error": {
+                            "code": "title_taken",
+                            "detail": "There is such a title already.",
+                            "errors": [
+                                {
+                                    "pointer": "/title",
+                                    "code": "unique",
+                                    "detail": "It is taken."
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "seq": 2,
+                        "status": "rejected",
+                        "error": {
+                            "code": "dependency_failed",
+                            "detail": "The creation of tmp_1111111111111111111111 was rejected."
+                        }
+                    },
+                    {
+                        "seq": 3,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:1"
+                        ]
+                    },
+                    {
+                        "seq": 4,
+                        "status": "rejected",
+                        "error": {
+                            "code": "denied",
+                            "detail": "This is not for you to do."
+                        }
+                    },
+                    {
+                        "seq": 5,
+                        "status": "rejected",
+                        "error": {
+                            "code": "unknown_command",
+                            "detail": "There is no command 'fly'."
+                        }
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 2,
+                "createBook": 1,
+                "renameBook": 1,
+                "closeShop": 1
+            }
+        },
+        {
+            "request": {
+                "client": "phone_________________________",
+                "since": 0,
+                "waiting": [],
+                "reads": {
+                    "b": {
+                        "name": "books",
+                        "page": {
+                            "size": 10
+                        },
+                        "select": {
+                            "title": true
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "rejected",
+                        "error": {
+                            "code": "title_taken",
+                            "detail": "There is such a title already.",
+                            "errors": [
+                                {
+                                    "pointer": "/title",
+                                    "code": "unique",
+                                    "detail": "It is taken."
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "seq": 2,
+                        "status": "rejected",
+                        "error": {
+                            "code": "dependency_failed",
+                            "detail": "The creation of tmp_1111111111111111111111 was rejected."
+                        }
+                    },
+                    {
+                        "seq": 3,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:1"
+                        ]
+                    },
+                    {
+                        "seq": 4,
+                        "status": "rejected",
+                        "error": {
+                            "code": "denied",
+                            "detail": "This is not for you to do."
+                        }
+                    },
+                    {
+                        "seq": 5,
+                        "status": "rejected",
+                        "error": {
+                            "code": "unknown_command",
+                            "detail": "There is no command 'fly'."
+                        }
+                    }
+                ],
+                "reads": {
+                    "b": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            },
+                            {
+                                "$": 2
+                            },
+                            {
+                                "$": 3
+                            },
+                            {
+                                "$": 4
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 2,
+                                    "title": "Dune, 1965"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "title": "Solaris"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Anonymous"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "5",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Folk tales"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": false
+                    }
+                }
+            }
+        }
+    ]
+}
