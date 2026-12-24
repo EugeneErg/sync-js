@@ -2,7 +2,7 @@ import type { DraftList } from './effects.js';
 import type { Many, Repeat } from './selection.js';
 
 /**
- * What a server has, for the types of TypeScript. `sync-types` writes it from the schema:
+ * What a server has, for the types of TypeScript. `npx @eugene-erg/sync` writes it from the schema:
  *
  *     interface Shop {
  *       types: {

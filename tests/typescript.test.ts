@@ -85,7 +85,7 @@ describe('the types of a server', () => {
     } as Schema, 'Server');
 
     expect(mistakes(text)).toEqual([]);
-    expect(text).toBe(`// Made by sync-types from the schema of the server: change that, and not this.
+    expect(text).toBe(`// Made by @eugene-erg/sync from the schema of the server: change that, and not this.
 
 /** How much. */
 export type Money = string;
@@ -165,7 +165,7 @@ describe('sync-types', () => {
 
   it('tells whether the file is behind the schema', async () => {
     const to = await place();
-    expect(await run(source, to, '--check')).toEqual([1, `${to} is behind the schema: run sync-types.\n`]);
+    expect(await run(source, to, '--check')).toEqual([1, `${to} is behind the schema: run npx @eugene-erg/sync.\n`]);
     await run(source, to);
 
     expect(await run(source, to, '--check')).toEqual([0, `${to} agrees with the schema.\n`]);
@@ -175,7 +175,7 @@ describe('sync-types', () => {
     const other = await place();
     await writeFile(other, '{"protocol":2}');
 
-    expect((await run('--help'))[1]).toContain('sync-types [sync.schema.json]');
+    expect((await run('--help'))[1]).toContain('npx @eugene-erg/sync [sync.schema.json]');
     expect(await run('--name', 'a b')).toEqual([2, '"a b" cannot be a name in TypeScript.\n']);
     expect(await run(other)).toEqual([2, `"${other}" is not a schema of the protocol 1.\n`]);
     expect((await run('nowhere.json'))[1]).toContain('ENOENT');
