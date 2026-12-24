@@ -126,6 +126,14 @@ describe('the storage of a browser', () => {
     expect(await two.alone(inner)).toBe(true);
   });
 
+  it.each([[undefined], [{}]])('works where there are no locks: %j', async (navigator) => {
+    vi.stubGlobal('navigator', navigator);
+    const work = vi.fn(() => Promise.resolve());
+
+    expect(await (await opened(indexedDb({ account: ++number }))).alone(work)).toBe(true);
+    expect(work).toHaveBeenCalledOnce();
+  });
+
   it('opens it again when the browser has closed it', async () => {
     const databases: IDBDatabase[] = [];
     // eslint-disable-next-line @typescript-eslint/unbound-method -- it is called with its own
