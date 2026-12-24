@@ -1,0 +1,110 @@
+{
+    "about": "A list without pages is an array of links.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "book",
+                        "args": {
+                            "id": "1"
+                        },
+                        "select": {
+                            "editions": {
+                                "select": {
+                                    "year": true
+                                }
+                            }
+                        }
+                    },
+                    "q": {
+                        "name": "authors",
+                        "select": {
+                            "name": true
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "editions": [
+                                        {
+                                            "$": 1
+                                        },
+                                        {
+                                            "$": 2
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "t": "edition",
+                                "k": "1-en",
+                                "v": {
+                                    "year": 1965
+                                }
+                            },
+                            {
+                                "t": "edition",
+                                "k": "1-de",
+                                "v": {
+                                    "year": 1967
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "book:1"
+                        ]
+                    },
+                    "q": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "name": "Herbert"
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "8",
+                                "v": {
+                                    "name": "Lem"
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": [
+                            "authors"
+                        ],
+                        "end": null,
+                        "more": false
+                    }
+                }
+            }
+        }
+    ]
+}

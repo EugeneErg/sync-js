@@ -1,0 +1,338 @@
+{
+    "about": "A tree is given level by level, one call for a level; a list which does not fit is cut whole and says more.",
+    "user": "anna",
+    "steps": [
+        {
+            "calls": {
+                "comments": 1,
+                "replies": 4
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "comments",
+                        "select": {
+                            "text": true,
+                            "replies": {
+                                "page": {
+                                    "size": 5
+                                },
+                                "repeat": 100
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "comment",
+                                "k": "1",
+                                "v": {
+                                    "text": "first",
+                                    "replies": {
+                                        "items": [
+                                            {
+                                                "$": 2
+                                            },
+                                            {
+                                                "$": 3
+                                            }
+                                        ],
+                                        "end": "c4",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "2",
+                                "v": {
+                                    "text": "second",
+                                    "replies": {
+                                        "items": [
+                                            {
+                                                "$": 4
+                                            }
+                                        ],
+                                        "end": "c7",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "3",
+                                "v": {
+                                    "text": "re: first",
+                                    "replies": {
+                                        "items": [
+                                            {
+                                                "$": 5
+                                            }
+                                        ],
+                                        "end": "c5",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "4",
+                                "v": {
+                                    "text": "re: first again",
+                                    "replies": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "7",
+                                "v": {
+                                    "text": "re: second",
+                                    "replies": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "5",
+                                "v": {
+                                    "text": "re: re: first",
+                                    "replies": {
+                                        "items": [
+                                            {
+                                                "$": 6
+                                            }
+                                        ],
+                                        "end": "c6",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "6",
+                                "v": {
+                                    "text": "deep",
+                                    "replies": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": false
+                                    }
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "comments"
+                        ],
+                        "end": "c2",
+                        "more": false
+                    }
+                }
+            }
+        },
+        {
+            "calls": {
+                "comments": 1,
+                "replies": 2
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "comments",
+                        "select": {
+                            "text": true,
+                            "replies": {
+                                "page": {
+                                    "size": 5
+                                },
+                                "repeat": 2
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "comment",
+                                "k": "1",
+                                "v": {
+                                    "text": "first",
+                                    "replies": {
+                                        "items": [
+                                            {
+                                                "$": 2
+                                            },
+                                            {
+                                                "$": 3
+                                            }
+                                        ],
+                                        "end": "c4",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "2",
+                                "v": {
+                                    "text": "second",
+                                    "replies": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": true
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "3",
+                                "v": {
+                                    "text": "re: first",
+                                    "replies": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": true
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "4",
+                                "v": {
+                                    "text": "re: first again",
+                                    "replies": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": false
+                                    }
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": [
+                            "comments"
+                        ],
+                        "end": "c2",
+                        "more": false
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "comments",
+                        "select": {
+                            "text": true,
+                            "replies": {
+                                "page": {
+                                    "size": 5
+                                },
+                                "repeat": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "comment",
+                                "k": "1",
+                                "v": {
+                                    "text": "first",
+                                    "replies": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": true
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "2",
+                                "v": {
+                                    "text": "second",
+                                    "replies": {
+                                        "items": [
+                                            {
+                                                "$": 2
+                                            }
+                                        ],
+                                        "end": "c7",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "7",
+                                "v": {
+                                    "text": "re: second",
+                                    "replies": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": false
+                                    }
+                                }
+                            }
+                        ],
+                        "mark": "@m3",
+                        "topics": [
+                            "comments"
+                        ],
+                        "end": "c2",
+                        "more": false
+                    }
+                }
+            }
+        }
+    ]
+}

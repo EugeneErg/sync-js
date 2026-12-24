@@ -1,0 +1,17 @@
+name: Release
+
+# A merged pull request whose description says "Release: **1.2.0**" is tagged v1.2.0 and released.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event.pull_request.merged
+    uses: EugeneErg/workflows/.github/workflows/release.yml@main
+    with:
+      tag-prefix: v

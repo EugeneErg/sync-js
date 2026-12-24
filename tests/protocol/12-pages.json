@@ -1,0 +1,252 @@
+{
+    "about": "Pages stand end to end: after is not included, until is.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 2
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 2,
+                            "after": "c2"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "title": "Solaris"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Anonymous"
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c4",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 1,
+                            "after": "c1",
+                            "until": "c3"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah"
+                                }
+                            }
+                        ],
+                        "mark": "@m3",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 9,
+                            "after": "c1",
+                            "until": "c3"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "title": "Solaris"
+                                }
+                            }
+                        ],
+                        "mark": "@m4",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c3",
+                        "more": false
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 9,
+                            "after": "c5"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [],
+                        "refs": [],
+                        "mark": "@m5",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": null,
+                        "more": false
+                    }
+                }
+            }
+        }
+    ]
+}

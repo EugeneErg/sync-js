@@ -1,0 +1,122 @@
+{
+    "about": "Portions share the calls, and every portion follows the topics of what it uses.",
+    "user": "anna",
+    "steps": [
+        {
+            "calls": {
+                "book": 2,
+                "lookup author": 1
+            },
+            "request": {
+                "reads": {
+                    "a": {
+                        "name": "book",
+                        "args": {
+                            "id": "1"
+                        },
+                        "select": {
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        }
+                    },
+                    "b": {
+                        "name": "book",
+                        "args": {
+                            "id": "2"
+                        },
+                        "select": {
+                            "author": {
+                                "select": {
+                                    "best": {
+                                        "select": {
+                                            "title": true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "a": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "author": {
+                                        "$": 1
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "name": "Herbert"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "book:1",
+                            "author:7"
+                        ]
+                    },
+                    "b": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "author": {
+                                        "$": 1
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "best": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune"
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": [
+                            "book:1",
+                            "book:2",
+                            "author:7"
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,379 @@
+{
+    "about": "Two users with different rights read by turns: each gets the changes of what he may see, and a change of a hidden thing is not even noticed by the other.",
+    "user": "anna",
+    "steps": [
+        {
+            "user": "anna",
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "cost": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "args": {
+                            "genre": "poems"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Anonymous",
+                                    "author": null
+                                },
+                                "x": [
+                                    "cost"
+                                ]
+                            },
+                            {
+                                "t": "book",
+                                "k": "5",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Folk tales",
+                                    "author": null
+                                },
+                                "x": [
+                                    "cost"
+                                ]
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "author:9",
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": false
+                    }
+                }
+            }
+        },
+        {
+            "user": "admin",
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "cost": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "args": {
+                            "genre": "poems"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Anonymous",
+                                    "cost": "1.00",
+                                    "author": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "5",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Folk tales",
+                                    "cost": "1.00",
+                                    "author": null
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "9",
+                                "v": {
+                                    "name": "Nobody"
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": [
+                            "author:9",
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": false
+                    }
+                }
+            }
+        },
+        {
+            "user": "anna",
+            "change": {
+                "put": {
+                    "book": {
+                        "4": {
+                            "cost": "7.77"
+                        }
+                    },
+                    "author": {
+                        "9": {
+                            "name": "Secret name"
+                        }
+                    }
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "cost": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "args": {
+                            "genre": "poems"
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "same",
+                        "mark": "@m1"
+                    }
+                }
+            }
+        },
+        {
+            "user": "admin",
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "cost": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "args": {
+                            "genre": "poems"
+                        },
+                        "mark": "@m2"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Anonymous",
+                                    "cost": "7.77",
+                                    "author": {
+                                        "$": 1
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "9",
+                                "v": {
+                                    "name": "Secret name"
+                                }
+                            }
+                        ],
+                        "gone": [],
+                        "mark": "@m3",
+                        "topics": [
+                            "author:9",
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": false
+                    }
+                }
+            }
+        },
+        {
+            "user": "anna",
+            "change": {
+                "put": {
+                    "book": {
+                        "4": {
+                            "title": "Known",
+                            "revision": 2
+                        }
+                    }
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "cost": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "args": {
+                            "genre": "poems"
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 2,
+                                    "title": "Known",
+                                    "author": null
+                                },
+                                "x": [
+                                    "cost"
+                                ]
+                            }
+                        ],
+                        "gone": [],
+                        "mark": "@m4",
+                        "topics": [
+                            "author:9",
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": false
+                    }
+                }
+            }
+        },
+        {
+            "user": "admin",
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "cost": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "args": {
+                            "genre": "poems"
+                        },
+                        "mark": "@m3"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 2,
+                                    "title": "Known",
+                                    "cost": "7.77",
+                                    "author": {
+                                        "$": 1
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "9"
+                            }
+                        ],
+                        "gone": [],
+                        "mark": "@m5",
+                        "topics": [
+                            "author:9",
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": false
+                    }
+                }
+            }
+        }
+    ]
+}

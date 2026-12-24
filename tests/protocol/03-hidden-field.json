@@ -1,0 +1,89 @@
+{
+    "about": "A hidden field is named in x and has no value; when the right is given, the record comes again.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "book",
+                        "args": {
+                            "id": "3"
+                        },
+                        "select": {
+                            "cost": true
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4
+                                },
+                                "x": [
+                                    "cost"
+                                ]
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "book:3"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "user": "admin",
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "book",
+                        "args": {
+                            "id": "3"
+                        },
+                        "select": {
+                            "cost": true
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "cost": "2.00"
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": [
+                            "book:3"
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

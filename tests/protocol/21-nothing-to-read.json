@@ -1,0 +1,15 @@
+{
+    "about": "No portions: the answer has none.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {}
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {}
+            }
+        }
+    ]
+}

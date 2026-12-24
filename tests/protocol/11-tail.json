@@ -1,0 +1,145 @@
+{
+    "about": "more and end are a part of the answer: they change without any record changing.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 5
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            },
+                            {
+                                "$": 2
+                            },
+                            {
+                                "$": 3
+                            },
+                            {
+                                "$": 4
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "title": "Solaris"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Anonymous"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "5",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Folk tales"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": false
+                    }
+                }
+            }
+        },
+        {
+            "change": {
+                "put": {
+                    "book": {
+                        "6": {
+                            "title": "New",
+                            "revision": 1,
+                            "genre": "sf",
+                            "author": null,
+                            "cost": "1",
+                            "summary": "",
+                            "price": {
+                                "amount": "1.00",
+                                "currency": "EUR"
+                            },
+                            "extra": null
+                        }
+                    }
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 5
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "refs": [],
+                        "gone": [],
+                        "mark": "@m2",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": true
+                    }
+                }
+            }
+        }
+    ]
+}

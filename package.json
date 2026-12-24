@@ -1,0 +1,49 @@
+{
+  "name": "@eugene-erg/sync",
+  "version": "0.1.0",
+  "description": "The client of sync: the front chooses the data, gets only what changed and loses no action made offline",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://eugeneerg.github.io/docs/standards/sync/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EugeneErg/sync-js.git"
+  },
+  "keywords": [
+    "sync",
+    "offline",
+    "cache",
+    "client",
+    "delta"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "types": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run --coverage",
+    "check": "npm run types && npm run lint && npm run test && npm run build",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

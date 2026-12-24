@@ -1,0 +1,198 @@
+{
+    "about": "The built-in read gives the next page of a link, for a node of a tree too.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "$record",
+                        "args": {
+                            "type": "book",
+                            "key": "1"
+                        },
+                        "select": {
+                            "reviews": {
+                                "page": {
+                                    "size": 5,
+                                    "after": "c31"
+                                },
+                                "select": {
+                                    "text": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "reviews": {
+                                        "items": [
+                                            {
+                                                "$": 1
+                                            },
+                                            {
+                                                "$": 2
+                                            }
+                                        ],
+                                        "end": "c33",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "review",
+                                "k": "32",
+                                "v": {
+                                    "text": "Too dry."
+                                }
+                            },
+                            {
+                                "t": "review",
+                                "k": "33",
+                                "v": {
+                                    "text": "A classic."
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": []
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "$record",
+                        "args": {
+                            "type": "comment",
+                            "key": "1"
+                        },
+                        "select": {
+                            "replies~2": {
+                                "field": "replies",
+                                "page": {
+                                    "size": 5,
+                                    "after": "c3"
+                                },
+                                "select": {
+                                    "text": true,
+                                    "replies": {
+                                        "page": {
+                                            "size": 5
+                                        },
+                                        "repeat": 9
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "comment",
+                                "k": "1",
+                                "v": {
+                                    "replies~2": {
+                                        "items": [
+                                            {
+                                                "$": 1
+                                            }
+                                        ],
+                                        "end": "c4",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "4",
+                                "v": {
+                                    "text": "re: first again",
+                                    "replies": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": false
+                                    }
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": []
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "$record",
+                        "args": {
+                            "type": "author",
+                            "key": "9"
+                        },
+                        "select": {
+                            "name": true
+                        }
+                    },
+                    "q": {
+                        "name": "$record",
+                        "args": {
+                            "type": "book",
+                            "key": "x"
+                        },
+                        "select": {
+                            "title": true
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": null,
+                        "refs": [],
+                        "mark": "@m3",
+                        "topics": [
+                            "author:9"
+                        ]
+                    },
+                    "q": {
+                        "kind": "full",
+                        "root": null,
+                        "refs": [],
+                        "mark": "@m4",
+                        "topics": []
+                    }
+                }
+            }
+        }
+    ]
+}

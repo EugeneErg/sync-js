@@ -1,0 +1,72 @@
+{
+    "about": "A record found by two paths is sent once, with the fields of both.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "book",
+                        "args": {
+                            "id": "1"
+                        },
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "best": {
+                                        "select": {
+                                            "price": true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune",
+                                    "author": {
+                                        "$": 1
+                                    },
+                                    "price": {
+                                        "amount": "12.50",
+                                        "currency": "EUR"
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "best": {
+                                        "$": 0
+                                    }
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "book:1",
+                            "author:7"
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,2925 @@
+{
+    "01-one-call-per-link": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    },
+                    {
+                        "$": 2
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune",
+                            "author": {
+                                "$": 3
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah",
+                            "author": {
+                                "$": 3
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "title": "Solaris",
+                            "author": {
+                                "$": 4
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Herbert"
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "8",
+                        "v": {
+                            "name": "Lem"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books",
+                    "author:7",
+                    "author:8"
+                ],
+                "end": "c3",
+                "more": true
+            }
+        }
+    ],
+    "02-unseen-record": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 1,
+                            "author": null
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "author": null
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "author:9",
+                    "books"
+                ],
+                "end": "c5",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 1,
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "author": null
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "9",
+                        "v": {
+                            "name": "Nobody"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "author:9",
+                    "books"
+                ],
+                "end": "c5",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": null,
+                "refs": [],
+                "mark": null,
+                "topics": [
+                    "book:404"
+                ]
+            }
+        }
+    ],
+    "03-hidden-field": [
+        {
+            "p": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4
+                        },
+                        "x": [
+                            "cost"
+                        ]
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "book:3"
+                ]
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "cost": "2.00"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "book:3"
+                ]
+            }
+        }
+    ],
+    "04-lists-of-owners": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    },
+                    {
+                        "$": 2
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "reviews": {
+                                "items": [
+                                    {
+                                        "$": 3
+                                    },
+                                    {
+                                        "$": 4
+                                    }
+                                ],
+                                "end": "c32",
+                                "more": true
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "reviews": {
+                                "items": [
+                                    {
+                                        "$": 5
+                                    }
+                                ],
+                                "end": "c34",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "reviews": {
+                                "items": [],
+                                "end": null,
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "review",
+                        "k": "31",
+                        "v": {
+                            "text": "I read it every year."
+                        }
+                    },
+                    {
+                        "t": "review",
+                        "k": "32",
+                        "v": {
+                            "text": "Too dry."
+                        }
+                    },
+                    {
+                        "t": "review",
+                        "k": "34",
+                        "v": {
+                            "text": "Worse than the first."
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c3",
+                "more": true
+            }
+        }
+    ],
+    "05-one-link-twice": [
+        {
+            "p": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "reviews": {
+                                "items": [
+                                    {
+                                        "$": 1
+                                    }
+                                ],
+                                "end": "c31",
+                                "more": true
+                            },
+                            "reviews~2": {
+                                "items": [
+                                    {
+                                        "$": 1
+                                    },
+                                    {
+                                        "$": 2
+                                    }
+                                ],
+                                "end": "c33",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "review",
+                        "k": "31",
+                        "v": {
+                            "rating": 5,
+                            "text": "I read it every year."
+                        }
+                    },
+                    {
+                        "t": "review",
+                        "k": "33",
+                        "v": {
+                            "text": "A classic."
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "book:1"
+                ]
+            }
+        },
+        {
+            "p": {
+                "kind": "error",
+                "error": {
+                    "code": "invalid_select",
+                    "detail": "select/author/best/reviews: 'reviews' of 'book' is asked with other args or another page elsewhere, give it a second name."
+                },
+                "mark": null
+            }
+        }
+    ],
+    "06-one-record-by-two-paths": [
+        {
+            "p": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune",
+                            "author": {
+                                "$": 1
+                            },
+                            "price": {
+                                "amount": "12.50",
+                                "currency": "EUR"
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "best": {
+                                "$": 0
+                            }
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "book:1",
+                    "author:7"
+                ]
+            }
+        }
+    ],
+    "07-delta": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Herbert"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books",
+                    "author:7"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "title": "Solaris",
+                            "author": {
+                                "$": 3
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Frank Herbert"
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "8",
+                        "v": {
+                            "name": "Lem"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books",
+                    "author:7",
+                    "author:8"
+                ],
+                "end": "c3",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "title": "Solaris",
+                            "author": {
+                                "$": 3
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Frank Herbert"
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "8",
+                        "v": {
+                            "name": "Lem"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books",
+                    "author:7",
+                    "author:8"
+                ],
+                "end": "c3",
+                "more": true
+            }
+        }
+    ],
+    "08-lost-answer": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "A"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "A"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "B"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        }
+    ],
+    "09-lost-marks": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        }
+    ],
+    "10-foreign-mark": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune",
+                            "extra": {
+                                "$$": 1
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah",
+                            "extra": {
+                                "$$$": [
+                                    {
+                                        "$$": 5
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c1",
+                "more": true
+            }
+        }
+    ],
+    "11-tail": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    },
+                    {
+                        "$": 2
+                    },
+                    {
+                        "$": 3
+                    },
+                    {
+                        "$": 4
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "title": "Solaris"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 1,
+                            "title": "Anonymous"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "title": "Folk tales"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c5",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    },
+                    {
+                        "$": 2
+                    },
+                    {
+                        "$": 3
+                    },
+                    {
+                        "$": 4
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "title": "Solaris"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 1,
+                            "title": "Anonymous"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "title": "Folk tales"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c5",
+                "more": true
+            }
+        }
+    ],
+    "12-pages": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "title": "Solaris"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 1,
+                            "title": "Anonymous"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c4",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah"
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "title": "Solaris"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c3",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [],
+                "refs": [],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": null,
+                "more": false
+            }
+        }
+    ],
+    "13-data-like-links": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    },
+                    {
+                        "$": 2
+                    },
+                    {
+                        "$": 3
+                    },
+                    {
+                        "$": 4
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "extra": {
+                                "$$": 1
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "extra": {
+                                "$$$": [
+                                    {
+                                        "$$": 5
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "extra": null
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 1,
+                            "extra": []
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "extra": {
+                                "$": 1,
+                                "a": 2
+                            }
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c5",
+                "more": false
+            }
+        }
+    ],
+    "14-repeated-value": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    },
+                    {
+                        "$": 2
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "price": {
+                                "$": 3
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "price": {
+                                "$": 3
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "price": {
+                                "amount": "9.00",
+                                "currency": "PLN"
+                            }
+                        }
+                    },
+                    {
+                        "v": {
+                            "amount": "1.00",
+                            "currency": "a currency with a name long enough to be worth a link"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c3",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    },
+                    {
+                        "$": 2
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "price": {
+                                "$": 3
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "price": {
+                                "$": 3
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "3",
+                        "v": {
+                            "revision": 4,
+                            "price": {
+                                "$": 3
+                            }
+                        }
+                    },
+                    {
+                        "v": {
+                            "amount": "1.00",
+                            "currency": "a currency with a name long enough to be worth a link"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c3",
+                "more": true
+            }
+        }
+    ],
+    "15-list-without-pages": [
+        {
+            "p": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "editions": [
+                                {
+                                    "$": 1
+                                },
+                                {
+                                    "$": 2
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "t": "edition",
+                        "k": "1-en",
+                        "v": {
+                            "year": 1965
+                        }
+                    },
+                    {
+                        "t": "edition",
+                        "k": "1-de",
+                        "v": {
+                            "year": 1967
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "book:1"
+                ]
+            },
+            "q": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Herbert"
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "8",
+                        "v": {
+                            "name": "Lem"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "authors"
+                ],
+                "end": null,
+                "more": false
+            }
+        }
+    ],
+    "16-tree": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "comment",
+                        "k": "1",
+                        "v": {
+                            "text": "first",
+                            "replies": {
+                                "items": [
+                                    {
+                                        "$": 2
+                                    },
+                                    {
+                                        "$": 3
+                                    }
+                                ],
+                                "end": "c4",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "2",
+                        "v": {
+                            "text": "second",
+                            "replies": {
+                                "items": [
+                                    {
+                                        "$": 4
+                                    }
+                                ],
+                                "end": "c7",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "3",
+                        "v": {
+                            "text": "re: first",
+                            "replies": {
+                                "items": [
+                                    {
+                                        "$": 5
+                                    }
+                                ],
+                                "end": "c5",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "4",
+                        "v": {
+                            "text": "re: first again",
+                            "replies": {
+                                "items": [],
+                                "end": null,
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "7",
+                        "v": {
+                            "text": "re: second",
+                            "replies": {
+                                "items": [],
+                                "end": null,
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "5",
+                        "v": {
+                            "text": "re: re: first",
+                            "replies": {
+                                "items": [
+                                    {
+                                        "$": 6
+                                    }
+                                ],
+                                "end": "c6",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "6",
+                        "v": {
+                            "text": "deep",
+                            "replies": {
+                                "items": [],
+                                "end": null,
+                                "more": false
+                            }
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "comments"
+                ],
+                "end": "c2",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "comment",
+                        "k": "1",
+                        "v": {
+                            "text": "first",
+                            "replies": {
+                                "items": [
+                                    {
+                                        "$": 2
+                                    },
+                                    {
+                                        "$": 3
+                                    }
+                                ],
+                                "end": "c4",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "2",
+                        "v": {
+                            "text": "second",
+                            "replies": {
+                                "items": [],
+                                "end": null,
+                                "more": true
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "3",
+                        "v": {
+                            "text": "re: first",
+                            "replies": {
+                                "items": [],
+                                "end": null,
+                                "more": true
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "4",
+                        "v": {
+                            "text": "re: first again",
+                            "replies": {
+                                "items": [],
+                                "end": null,
+                                "more": false
+                            }
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "comments"
+                ],
+                "end": "c2",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "comment",
+                        "k": "1",
+                        "v": {
+                            "text": "first",
+                            "replies": {
+                                "items": [],
+                                "end": null,
+                                "more": true
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "2",
+                        "v": {
+                            "text": "second",
+                            "replies": {
+                                "items": [
+                                    {
+                                        "$": 2
+                                    }
+                                ],
+                                "end": "c7",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "7",
+                        "v": {
+                            "text": "re: second",
+                            "replies": {
+                                "items": [],
+                                "end": null,
+                                "more": false
+                            }
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "comments"
+                ],
+                "end": "c2",
+                "more": false
+            }
+        }
+    ],
+    "17-tree-cycle": [
+        {
+            "p": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "comment",
+                        "k": "1",
+                        "v": {
+                            "replies~2": {
+                                "items": [
+                                    {
+                                        "$": 1
+                                    },
+                                    {
+                                        "$": 2
+                                    }
+                                ],
+                                "end": "c4",
+                                "more": false
+                            },
+                            "text": "first",
+                            "replies": {
+                                "items": [
+                                    {
+                                        "$": 1
+                                    },
+                                    {
+                                        "$": 2
+                                    }
+                                ],
+                                "end": "c4",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "3",
+                        "v": {
+                            "text": "re: first",
+                            "replies": {
+                                "items": [
+                                    {
+                                        "$": 3
+                                    }
+                                ],
+                                "end": "c5",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "4",
+                        "v": {
+                            "text": "re: first again",
+                            "replies": {
+                                "items": [],
+                                "end": null,
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "5",
+                        "v": {
+                            "text": "re: re: first",
+                            "replies": {
+                                "items": [
+                                    {
+                                        "$": 4
+                                    }
+                                ],
+                                "end": "c6",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "6",
+                        "v": {
+                            "text": "deep",
+                            "replies": {
+                                "items": [
+                                    {
+                                        "$": 0
+                                    }
+                                ],
+                                "end": "c1",
+                                "more": false
+                            }
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": []
+            }
+        }
+    ],
+    "18-chain": [
+        {
+            "p": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "comment",
+                        "k": "6",
+                        "v": {
+                            "parent~2": {
+                                "$": 1
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "5",
+                        "v": {
+                            "text": "re: re: first",
+                            "parent": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "3",
+                        "v": {
+                            "text": "re: first",
+                            "parent": {
+                                "more": true
+                            }
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": []
+            }
+        },
+        {
+            "p": {
+                "kind": "error",
+                "error": {
+                    "code": "invalid_select",
+                    "detail": "select/parent/parent: 'parent' of 'comment' is asked with other args or another page elsewhere, give it a second name."
+                },
+                "mark": null
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "comment",
+                        "k": "6",
+                        "v": {
+                            "text": "deep",
+                            "parent": {
+                                "$": 1
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "5",
+                        "v": {
+                            "text": "re: re: first",
+                            "parent": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "3",
+                        "v": {
+                            "text": "re: first",
+                            "parent": {
+                                "$": 3
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "1",
+                        "v": {
+                            "text": "first",
+                            "parent": null
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": []
+            }
+        }
+    ],
+    "19-more-of-a-link": [
+        {
+            "p": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "reviews": {
+                                "items": [
+                                    {
+                                        "$": 1
+                                    },
+                                    {
+                                        "$": 2
+                                    }
+                                ],
+                                "end": "c33",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "review",
+                        "k": "32",
+                        "v": {
+                            "text": "Too dry."
+                        }
+                    },
+                    {
+                        "t": "review",
+                        "k": "33",
+                        "v": {
+                            "text": "A classic."
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": []
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "comment",
+                        "k": "1",
+                        "v": {
+                            "replies~2": {
+                                "items": [
+                                    {
+                                        "$": 1
+                                    }
+                                ],
+                                "end": "c4",
+                                "more": false
+                            }
+                        }
+                    },
+                    {
+                        "t": "comment",
+                        "k": "4",
+                        "v": {
+                            "text": "re: first again",
+                            "replies": {
+                                "items": [],
+                                "end": null,
+                                "more": false
+                            }
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": []
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": null,
+                "refs": [],
+                "mark": null,
+                "topics": [
+                    "author:9"
+                ]
+            },
+            "q": {
+                "kind": "full",
+                "root": null,
+                "refs": [],
+                "mark": null,
+                "topics": []
+            }
+        }
+    ],
+    "20-errors-stay-apart": [
+        {
+            "unknown": {
+                "kind": "error",
+                "error": {
+                    "code": "unknown_read",
+                    "detail": "There is no read 'nothing'."
+                },
+                "mark": null
+            },
+            "field": {
+                "kind": "error",
+                "error": {
+                    "code": "unknown_field",
+                    "detail": "'book' has no field 'colour'."
+                },
+                "mark": null
+            },
+            "link": {
+                "kind": "error",
+                "error": {
+                    "code": "invalid_select",
+                    "detail": "select/author is a link, it needs select."
+                },
+                "mark": null
+            },
+            "both": {
+                "kind": "error",
+                "error": {
+                    "code": "unknown_field",
+                    "detail": "'book' has no link 'title'."
+                },
+                "mark": null
+            },
+            "page": {
+                "kind": "error",
+                "error": {
+                    "code": "invalid_select",
+                    "detail": "'book' has no pages."
+                },
+                "mark": null
+            },
+            "size": {
+                "kind": "error",
+                "error": {
+                    "code": "invalid_select",
+                    "detail": "page must have a positive size, and the cursors after and until as strings."
+                },
+                "mark": null
+            },
+            "record": {
+                "kind": "error",
+                "error": {
+                    "code": "invalid_args",
+                    "detail": "args/type must name a type whose records can be found by a key."
+                },
+                "mark": null
+            },
+            "ok": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books"
+                ],
+                "end": "c1",
+                "more": true
+            },
+            "args": {
+                "kind": "error",
+                "error": {
+                    "code": "invalid_args",
+                    "detail": "/genre: It must be of type string.; /extra: There is no such argument.",
+                    "errors": [
+                        {
+                            "pointer": "/genre",
+                            "code": "type",
+                            "detail": "It must be of type string."
+                        },
+                        {
+                            "pointer": "/extra",
+                            "code": "unknown",
+                            "detail": "There is no such argument."
+                        }
+                    ]
+                },
+                "mark": null
+            },
+            "denied": {
+                "kind": "error",
+                "error": {
+                    "code": "denied",
+                    "detail": "This is not for you to read."
+                },
+                "mark": null
+            },
+            "broken": {
+                "kind": "error",
+                "error": {
+                    "code": "internal",
+                    "detail": "The server failed to read this."
+                },
+                "mark": null
+            }
+        }
+    ],
+    "21-nothing-to-read": [
+        {}
+    ],
+    "22-shared-calls": [
+        {
+            "a": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "author": {
+                                "$": 1
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Herbert"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "book:1",
+                    "author:7"
+                ]
+            },
+            "b": {
+                "kind": "full",
+                "root": {
+                    "$": 0
+                },
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "author": {
+                                "$": 1
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "best": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "book:1",
+                    "book:2",
+                    "author:7"
+                ]
+            }
+        }
+    ],
+    "23-two-browsers": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Herbert"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books",
+                    "author:7"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Herbert"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books",
+                    "author:7"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 2,
+                            "title": "Dune, 1965",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Herbert"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books",
+                    "author:7"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 2,
+                            "title": "Dune, 1965",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Frank Herbert"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books",
+                    "author:7"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 2,
+                            "title": "Dune, 1965",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Frank Herbert"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books",
+                    "author:7"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "1",
+                        "v": {
+                            "revision": 2,
+                            "title": "Dune, 1965",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "2",
+                        "v": {
+                            "revision": 1,
+                            "title": "Dune Messiah",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "7",
+                        "v": {
+                            "name": "Frank Herbert"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "books",
+                    "author:7"
+                ],
+                "end": "c2",
+                "more": true
+            }
+        }
+    ],
+    "24-two-users": [
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 1,
+                            "title": "Anonymous",
+                            "author": null
+                        },
+                        "x": [
+                            "cost"
+                        ]
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "title": "Folk tales",
+                            "author": null
+                        },
+                        "x": [
+                            "cost"
+                        ]
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "author:9",
+                    "books"
+                ],
+                "end": "c5",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 1,
+                            "title": "Anonymous",
+                            "cost": "1.00",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "title": "Folk tales",
+                            "cost": "1.00",
+                            "author": null
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "9",
+                        "v": {
+                            "name": "Nobody"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "author:9",
+                    "books"
+                ],
+                "end": "c5",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 1,
+                            "title": "Anonymous",
+                            "author": null
+                        },
+                        "x": [
+                            "cost"
+                        ]
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "title": "Folk tales",
+                            "author": null
+                        },
+                        "x": [
+                            "cost"
+                        ]
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "author:9",
+                    "books"
+                ],
+                "end": "c5",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 1,
+                            "title": "Anonymous",
+                            "cost": "7.77",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "title": "Folk tales",
+                            "cost": "1.00",
+                            "author": null
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "9",
+                        "v": {
+                            "name": "Secret name"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "author:9",
+                    "books"
+                ],
+                "end": "c5",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 2,
+                            "title": "Known",
+                            "author": null
+                        },
+                        "x": [
+                            "cost"
+                        ]
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "title": "Folk tales",
+                            "author": null
+                        },
+                        "x": [
+                            "cost"
+                        ]
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "author:9",
+                    "books"
+                ],
+                "end": "c5",
+                "more": false
+            }
+        },
+        {
+            "p": {
+                "kind": "full",
+                "root": [
+                    {
+                        "$": 0
+                    },
+                    {
+                        "$": 1
+                    }
+                ],
+                "refs": [
+                    {
+                        "t": "book",
+                        "k": "4",
+                        "v": {
+                            "revision": 2,
+                            "title": "Known",
+                            "cost": "7.77",
+                            "author": {
+                                "$": 2
+                            }
+                        }
+                    },
+                    {
+                        "t": "book",
+                        "k": "5",
+                        "v": {
+                            "revision": 1,
+                            "title": "Folk tales",
+                            "cost": "1.00",
+                            "author": null
+                        }
+                    },
+                    {
+                        "t": "author",
+                        "k": "9",
+                        "v": {
+                            "name": "Secret name"
+                        }
+                    }
+                ],
+                "mark": null,
+                "topics": [
+                    "author:9",
+                    "books"
+                ],
+                "end": "c5",
+                "more": false
+            }
+        }
+    ]
+}

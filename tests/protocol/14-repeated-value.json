@@ -1,0 +1,159 @@
+{
+    "about": "A value met twice and not shorter than 64 bytes is sent once.",
+    "user": "anna",
+    "steps": [
+        {
+            "change": {
+                "put": {
+                    "book": {
+                        "1": {
+                            "price": {
+                                "amount": "1.00",
+                                "currency": "a currency with a name long enough to be worth a link"
+                            }
+                        },
+                        "2": {
+                            "price": {
+                                "amount": "1.00",
+                                "currency": "a currency with a name long enough to be worth a link"
+                            }
+                        }
+                    }
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "price": true
+                        },
+                        "page": {
+                            "size": 3
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            },
+                            {
+                                "$": 2
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "price": {
+                                        "$": 3
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "price": {
+                                        "$": 3
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "price": {
+                                        "amount": "9.00",
+                                        "currency": "PLN"
+                                    }
+                                }
+                            },
+                            {
+                                "v": {
+                                    "amount": "1.00",
+                                    "currency": "a currency with a name long enough to be worth a link"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c3",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "change": {
+                "put": {
+                    "book": {
+                        "3": {
+                            "price": {
+                                "amount": "1.00",
+                                "currency": "a currency with a name long enough to be worth a link"
+                            }
+                        }
+                    }
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "price": true
+                        },
+                        "page": {
+                            "size": 3
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "price": {
+                                        "amount": "1.00",
+                                        "currency": "a currency with a name long enough to be worth a link"
+                                    }
+                                }
+                            }
+                        ],
+                        "gone": [],
+                        "mark": "@m2",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c3",
+                        "more": true
+                    }
+                }
+            }
+        }
+    ]
+}

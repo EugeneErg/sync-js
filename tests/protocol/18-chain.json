@@ -1,0 +1,181 @@
+{
+    "about": "A chain of parents to the root; a cut one ends with more, a whole one with null.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "$record",
+                        "args": {
+                            "type": "comment",
+                            "key": "6"
+                        },
+                        "select": {
+                            "parent~2": {
+                                "field": "parent",
+                                "select": {
+                                    "text": true,
+                                    "parent": {
+                                        "repeat": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "comment",
+                                "k": "6",
+                                "v": {
+                                    "parent~2": {
+                                        "$": 1
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "5",
+                                "v": {
+                                    "text": "re: re: first",
+                                    "parent": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "3",
+                                "v": {
+                                    "text": "re: first",
+                                    "parent": {
+                                        "more": true
+                                    }
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": []
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "$record",
+                        "args": {
+                            "type": "comment",
+                            "key": "6"
+                        },
+                        "select": {
+                            "parent": {
+                                "select": {
+                                    "text": true,
+                                    "parent": {
+                                        "repeat": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "error",
+                        "error": {
+                            "code": "invalid_select",
+                            "detail": "select/parent/parent: 'parent' of 'comment' is asked with other args or another page elsewhere, give it a second name."
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "$record",
+                        "args": {
+                            "type": "comment",
+                            "key": "6"
+                        },
+                        "select": {
+                            "text": true,
+                            "parent": {
+                                "repeat": 9
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "comment",
+                                "k": "6",
+                                "v": {
+                                    "text": "deep",
+                                    "parent": {
+                                        "$": 1
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "5",
+                                "v": {
+                                    "text": "re: re: first",
+                                    "parent": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "3",
+                                "v": {
+                                    "text": "re: first",
+                                    "parent": {
+                                        "$": 3
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "1",
+                                "v": {
+                                    "text": "first",
+                                    "parent": null
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": []
+                    }
+                }
+            }
+        }
+    ]
+}

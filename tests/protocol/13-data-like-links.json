@@ -1,0 +1,102 @@
+{
+    "about": "Data which looks like a link is escaped by one more $.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "extra": true
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            },
+                            {
+                                "$": 2
+                            },
+                            {
+                                "$": 3
+                            },
+                            {
+                                "$": 4
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "extra": {
+                                        "$$": 1
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "extra": {
+                                        "$$$": [
+                                            {
+                                                "$$": 5
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "extra": null
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 1,
+                                    "extra": []
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "5",
+                                "v": {
+                                    "revision": 1,
+                                    "extra": {
+                                        "$": 1,
+                                        "a": 2
+                                    }
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": false
+                    }
+                }
+            }
+        }
+    ]
+}

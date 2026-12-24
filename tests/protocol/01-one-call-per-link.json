@@ -1,0 +1,106 @@
+{
+    "about": "A page of books with authors takes one call of the read and one lookup, an author met twice is sent once.",
+    "user": "anna",
+    "steps": [
+        {
+            "calls": {
+                "books": 1,
+                "lookup author": 1
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 3
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            },
+                            {
+                                "$": 2
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune",
+                                    "author": {
+                                        "$": 3
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah",
+                                    "author": {
+                                        "$": 3
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "title": "Solaris",
+                                    "author": {
+                                        "$": 4
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "name": "Herbert"
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "8",
+                                "v": {
+                                    "name": "Lem"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books",
+                            "author:7",
+                            "author:8"
+                        ],
+                        "end": "c3",
+                        "more": true
+                    }
+                }
+            }
+        }
+    ]
+}
