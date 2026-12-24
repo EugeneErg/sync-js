@@ -4,7 +4,7 @@ The client of [sync](https://github.com/EugeneErg/sync): the front chooses the d
 
 It speaks [the sync standard](https://eugeneerg.github.io/docs/standards/sync/), so the server may be any one that does.
 
-> Being made: more of a nested list, types made from the schema, signals, files. Not on npm yet, and nothing is stable before 1.0.
+> Being made: more of a nested list, signals, files. Not on npm yet, and nothing is stable before 1.0.
 
 ## Reading
 
@@ -162,31 +162,47 @@ Make the read outside of the drawing, or in `useMemo`: every `sync.read()` is a 
 
 ## Types
 
-The types follow from the selection: what was not chosen is not in the result, and what the server has not is an error. What the server has is told by an interface. It is written by hand for now; it will be made from the schema.
+The types follow from the selection: what was not chosen is not in the result, and what the server has not is an error. What the server has is written from its schema:
+
+```sh
+npx sync-types sync.schema.json src/shop.ts --name Shop
+```
 
 ```ts
-interface Shop {
+/** What the server has. */
+export interface Shop {
   types: {
     book: {
-      key: { id: number };
-      version: { revision: number };
-      fields: { title: string; cost: string | undefined };   // undefined: it may be hidden
+      key: { readonly id: number };
+      version: { readonly revision: number };
+      fields: {
+        /** What it costs the shop itself. */
+        readonly cost: string | undefined;                 // some users do not see it
+        readonly title: string;
+      };
       one: { author: 'author' };
-      many: { reviews: { type: 'review'; args: { rating?: number } } };
     };
-    author: { key: { id: number }; fields: { name: string } };
-    review: { key: { id: number }; fields: { text: string; rating: number } };
+    // …
   };
-  reads: {
-    books: { returns: 'book'; list: true; args: { genre?: string } };
-  };
+  reads: { /* … */ };
   commands: {
-    createBook: { args: { id: string; title: string } };
-    renameBook: { args: { id: number | string; title: string } };    // a string: the id may be temporary
-    countBooks: { result: number };
+    /**
+     * Gives the book another name.
+     * May be refused:
+     * - `title_taken`: There is such a title already.
+     */
+    renameBook: {
+      args: { readonly id: number | string; readonly title: string };    // a string: the id may be temporary
+    };
   };
 }
 ```
+
+- The words come from the server: the first paragraph of its comments. An editor shows them where a field is chosen or a command is given.
+- What is `deprecated` there is crossed out here.
+- Keep the file in the repository. `sync-types … --check` in CI fails when it is behind the schema.
+
+`DataOf<typeof books>` is the type of the data of a read, for the parameters of a component.
 
 A mistake in a selection is told when `read()` is called too, by the schema: `WrongRead`.
 

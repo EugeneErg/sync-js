@@ -2,7 +2,7 @@ import type { DraftList } from './effects.js';
 import type { Many, Repeat } from './selection.js';
 
 /**
- * What a server has, for the types of TypeScript. It is written by hand for now:
+ * What a server has, for the types of TypeScript. `sync-types` writes it from the schema:
  *
  *     interface Shop {
  *       types: {
@@ -131,3 +131,6 @@ export interface TypedDraft<S> {
 
 /** What to show at once for a command, by its name. */
 export type Effects<S> = { readonly [Name in CommandName<S>]?: (draft: TypedDraft<S>, args: CommandArguments<S, Name>) => void };
+
+/** What a read gives, for the parameters of functions and components: `DataOf<typeof books>`. */
+export type DataOf<R> = R extends { readonly state: { readonly data: infer Data } } ? Exclude<Data, undefined> : never;

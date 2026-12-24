@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "outDir": "dist", "rootDir": "src", "declaration": true, "sourceMap": true, "types": [] },
-  "include": ["src"]
+  "include": ["src/index.ts"]
 }

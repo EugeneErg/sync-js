@@ -195,7 +195,7 @@ describe('what was read', () => {
   it('of a record that is not created yet is not kept', async () => {
     const sync = client();
     const id = sync.newId('book');
-    sync.read('book', { id: id as unknown as number }, { title: true }).subscribe(() => undefined);
+    sync.read('book', { id: id }, { title: true }).subscribe(() => undefined);
     await pass();
 
     expect(await rows('reads')).toEqual([]);
