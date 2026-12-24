@@ -1,6 +1,6 @@
 {
   "name": "@eugene-erg/sync",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "The client of sync: the front chooses the data, gets only what changed and loses no action made offline",
   "license": "MIT",
   "type": "module",
