@@ -2,9 +2,13 @@
 
 The client of [sync](https://github.com/EugeneErg/sync): the front chooses the data, gets only what has changed, and loses no action made without a connection. For any framework or none; no dependencies.
 
+```sh
+npm install @eugene-erg/sync
+```
+
 It speaks [the sync standard](https://eugeneerg.github.io/docs/standards/sync/), so the server may be any one that does.
 
-> Being made: more of a nested list, signals, files. Not on npm yet, and nothing is stable before 1.0.
+> Being made: more of a nested list, signals, files. Nothing is stable before 1.0.
 
 ## Reading
 

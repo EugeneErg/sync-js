@@ -15,3 +15,44 @@ jobs:
     uses: EugeneErg/workflows/.github/workflows/release.yml@main
     with:
       tag-prefix: v
+
+  # Without a token: npm trusts this file of this repository (https://docs.npmjs.com/trusted-publishers).
+  # The first version is published by hand, there is nothing to trust before it.
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: What is to be published
+        id: version
+        run: |
+          tag=$(git tag --points-at HEAD 'v*' | sort -V | tail -1)
+
+          if [ -z "$tag" ]; then
+            echo '::notice::Nothing was released.'
+          elif ! npm view @eugene-erg/sync name > /dev/null 2>&1; then
+            echo '::warning::The package is not on npm yet: publish the first version by hand.'
+          else
+            echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.version.outputs.version != ''
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm install --global npm@latest
+          npm ci
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          npm publish --access public
