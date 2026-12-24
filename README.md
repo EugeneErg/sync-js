@@ -169,7 +169,7 @@ Make the read outside of the drawing, or in `useMemo`: every `sync.read()` is a 
 The types follow from the selection: what was not chosen is not in the result, and what the server has not is an error. What the server has is written from its schema:
 
 ```sh
-npx sync-types sync.schema.json src/shop.ts --name Shop
+npx @eugene-erg/sync sync.schema.json src/shop.ts --name Shop
 ```
 
 ```ts
@@ -202,9 +202,10 @@ export interface Shop {
 }
 ```
 
+- Call it by the full name: `npx sync-types` without this package installed would run a stranger's package.
 - The words come from the server: the first paragraph of its comments. An editor shows them where a field is chosen or a command is given.
 - What is `deprecated` there is crossed out here.
-- Keep the file in the repository. `sync-types … --check` in CI fails when it is behind the schema.
+- Keep the file in the repository. `npx @eugene-erg/sync … --check` in CI fails when it is behind the schema.
 
 `DataOf<typeof books>` is the type of the data of a read, for the parameters of a component.
 

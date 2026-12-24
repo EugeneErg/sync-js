@@ -6,7 +6,7 @@ import { typescript } from './typescript.js';
 
 const HELP = `Writes the types of TypeScript for what a server of sync has.
 
-  sync-types [sync.schema.json] [sync.ts] [--name Server] [--check]
+  npx @eugene-erg/sync [sync.schema.json] [sync.ts] [--name Server] [--check]
 
   --name   how to call the interface
   --check  writes nothing, and fails when the file is behind the schema
@@ -38,7 +38,7 @@ export async function main(given: readonly string[], say: (text: string) => void
     const isFresh = (await readFile(to, 'utf8').catch(() => null)) === text;
 
     if (values.check) {
-      say(isFresh ? `${to} agrees with the schema.\n` : `${to} is behind the schema: run sync-types.\n`);
+      say(isFresh ? `${to} agrees with the schema.\n` : `${to} is behind the schema: run npx @eugene-erg/sync.\n`);
 
       return isFresh ? 0 : 1;
     }

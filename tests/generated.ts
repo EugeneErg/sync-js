@@ -1,4 +1,4 @@
-// Made by sync-types from the schema of the server: change that, and not this.
+// Made by @eugene-erg/sync from the schema of the server: change that, and not this.
 
 export type Money = {
   readonly amount: string;

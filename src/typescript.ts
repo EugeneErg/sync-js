@@ -52,7 +52,7 @@ class Written {
       { name: 'commands', type: plan(Object.entries(commands).map(([one, command]) => ({ name: one, type: this.command(command), notes: [...notes(command), ...reasons(command.rejects ?? {})] })), '  ') },
     ], '');
 
-    return ['// Made by sync-types from the schema of the server: change that, and not this.\n', ...definitions, `/** What the server has. */\nexport interface ${this.name} ${server}\n`].join('\n');
+    return ['// Made by @eugene-erg/sync from the schema of the server: change that, and not this.\n', ...definitions, `/** What the server has. */\nexport interface ${this.name} ${server}\n`].join('\n');
   }
 
   private record({ key, version, fields }: Schema['types'][string]): string {
