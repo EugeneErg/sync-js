@@ -7,9 +7,12 @@ import type { Horizon } from './horizon.js';
 import { Ids, isTemporary } from './ids.js';
 import type { Json } from './protocol.js';
 import { LiveQueue, type Queue, type Run } from './queue.js';
-import { LiveRead, type OpenRead, type Read, type Reading } from './read.js';
+import { type AskedRead, LiveRead, type OpenRead, type Read, type Reading } from './read.js';
+import { packed } from './packed.js';
 import { type Schema, sentArguments, WrongRead } from './schema.js';
 import { planned, type SentArguments } from './selection.js';
+import { type Question, Shelf } from './shelf.js';
+import { memory, type OpenStorage, type Storage } from './storage.js';
 import { browser, type Surroundings } from './surroundings.js';
 import type { Choices, CommandArguments, MaybeNone, CommandName, CommandResult, Effects, ReadArguments, ReadData, ReadName, Returned, Shape, TypeName } from './types.js';
 
@@ -26,6 +29,8 @@ export interface ClientOptions<S = Shape> {
   readonly headers?: () => HeadersInit | Promise<HeadersInit>;
   /** What to show at once for the commands, by their names. Without one the data change when the server has answered. */
   readonly effects?: Effects<S>;
+  /** Where the commands and the data are kept. When it is not said, only until the page is closed. */
+  readonly storage?: Storage;
   readonly fetch?: typeof fetch;
   readonly surroundings?: Surroundings;
 }
@@ -53,6 +58,7 @@ export class Client<S extends object = Shape> {
   private readonly exchange: Exchange;
   private readonly commands: LiveQueue;
   private readonly ids = new Ids();
+  private readonly opened: Promise<OpenStorage>;
   private readonly open = new Set<OpenRead>();
   /** Those that are closed too, while the program keeps them. */
   private met: WeakRef<OpenRead>[] = [];
@@ -65,10 +71,17 @@ export class Client<S extends object = Shape> {
   private isAnswering = false;
   private stale: Stale[] = [];
 
-  constructor({ schema, url = '/sync', headers = () => ({}), effects = {}, fetch: send = (...given) => fetch(...given), surroundings = browser() }: ClientOptions<S>) {
+  constructor({ schema, url = '/sync', headers = () => ({}), effects = {}, fetch: send = (...given) => fetch(...given), storage = memory(), surroundings = browser() }: ClientOptions<S>) {
     const connection = new Connection(url, send, headers);
     this.schema = schema;
     this.surroundings = surroundings;
+    this.opened = opened(storage);
+    const shelf = new Shelf(this.opened, async () => {
+      await this.commands.loaded;
+
+      return this.commands.client;
+    }, schema);
+    void shelf.tidy();
     this.exchange = new Exchange(connection, {
       known: () => this.commands.known,
       learned: (outcomes) => {
@@ -78,7 +91,7 @@ export class Client<S extends object = Shape> {
       settled: () => {
         this.isAnswering = false;
         this.stale.splice(0).forEach((one) => { this.refresh(one); });
-        this.commands.forget();
+        this.commands.settle();
         this.publish();
       },
     });
@@ -99,12 +112,13 @@ export class Client<S extends object = Shape> {
         }
       },
       holds: (seq) => this.exchange.holds(seq) && this.known.every(({ horizon }) => horizon.has(seq)),
-    });
+    }, this.opened);
     this.reading = {
       schema,
       ask: (asking) => { this.exchange.ask(asking); },
       tick: () => ++this.requests,
       applying: (horizon) => this.commands.applying(horizon),
+      differ: (one, another) => this.commands.differ(one, another),
       real: ({ args, described }) => {
         const real = this.commands.real(args, described) as SentArguments;
 
@@ -112,6 +126,17 @@ export class Client<S extends object = Shape> {
       },
       first: (type, key) => this.ids.first(type, key),
       find: (type, key, names) => this.find(type, key, names),
+      restore: async (read) => {
+        await this.commands.loaded;
+        const question = this.question(read);
+
+        return question === null ? [] : shelf.load(question);
+      },
+      keep: (read, parts) => {
+        const question = this.question(read) as Question; // what has come has been asked for
+        const moments = [...new Set(parts.map(({ askedAt }) => askedAt))].sort((one, another) => one - another);
+        void shelf.save(question, parts.map(({ after, until, size, content, askedAt, horizon }) => ({ after, until, size, rank: moments.indexOf(askedAt), horizon: horizon.kept, content: packed(content) })));
+      },
       opened: (read) => {
         this.open.add(read);
         this.met = [...this.met.filter((one) => ![undefined, read].includes(one.deref())), new WeakRef(read)];
@@ -185,22 +210,32 @@ export class Client<S extends object = Shape> {
   }
 
   /**
-   * Asks for nothing more and sends nothing more.
+   * Asks for nothing more and sends nothing more. What the storage keeps is there the next time.
    *
    * @param pending 'discard': the commands that are not done may be lost
+   * @param data    'forget': nothing of this user is to stay on the device
    *
-   * @throws PendingCommands when there are such ones, and it is not said that they may
+   * @throws PendingCommands when commands would be lost, and it is not said that they may
    */
-  close({ pending }: { readonly pending?: 'discard' } = {}): void {
+  async close({ pending, data }: { readonly pending?: 'discard'; readonly data?: 'forget' } = {}): Promise<void> {
+    const storage = await this.opened;
+    await this.commands.loaded;
     const { length } = this.commands.state.waiting;
 
-    if (length > 0 && pending !== 'discard') {
+    if (length > 0 && pending !== 'discard' && (data === 'forget' || !storage.isDurable)) {
       throw new PendingCommands(`There are ${String(length)} commands that are not done yet.`);
     }
 
     this.stop();
     this.exchange.close();
-    this.commands.close();
+    await this.commands.close(data === 'forget');
+    storage.close();
+  }
+
+  private question(read: AskedRead): Question | null {
+    const args = this.reading.real(read);
+
+    return args === null ? null : { name: read.name, args, select: read.plan.sent as unknown as Json, size: read.size };
   }
 
   private get known(): OpenRead['known'] {
@@ -263,6 +298,20 @@ export class Client<S extends object = Shape> {
 
       this.wait(FRESH);
     }, ms);
+  }
+}
+
+/** What the user does must work without a storage too, though it is not kept then. */
+async function opened(storage: Storage): Promise<OpenStorage> {
+  try {
+    const open = await storage.open();
+    await open.change((tables) => tables.get('meta', 'client'));
+
+    return open;
+  } catch (error) {
+    console.warn('sync: there is no storage: everything is kept only until the page is closed.', error);
+
+    return memory().open();
   }
 }
 

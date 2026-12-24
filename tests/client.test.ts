@@ -45,8 +45,8 @@ beforeEach(() => {
   sync = client();
 });
 
-afterEach(() => {
-  sync.close();
+afterEach(async () => {
+  await sync.close();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -583,8 +583,8 @@ describe('the freshness', () => {
 
   it('is not kept after the end', async () => {
     watch(books());
-    sync.close();
-    sync.close();
+    await sync.close();
+    await sync.close();
     await pass(200_000);
 
     expect(server.requests).toHaveLength(0);

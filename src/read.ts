@@ -3,9 +3,11 @@ import { pause, type RequestFailure } from './connection.js';
 import { affected, type Applying } from './effects.js';
 import type { Asking } from './exchange.js';
 import { Horizon } from './horizon.js';
+import { unpacked } from './packed.js';
 import type { AskedPortion, PortionAnswer, PortionError, Violation } from './protocol.js';
 import type { Plan, SentArguments } from './selection.js';
 import type { Schema, SchemaRead } from './schema.js';
+import type { KeptPart } from './shelf.js';
 import { kept, listed, type Shown, shown } from './view.js';
 
 /** Why the data are not here, or are not fresh. */
@@ -51,6 +53,8 @@ export interface Reading {
   readonly schema: Schema;
   /** The commands that data with this horizon do not hold. */
   applying(horizon: Horizon): readonly Applying[];
+  /** Whether some command is held by one of them and not by the other. */
+  differ(one: Horizon, another: Horizon): boolean;
   /** The arguments with the keys the server has given; null while it has not yet. */
   real(read: AskedRead): SentArguments | null;
   /** The key by which the screen has known a record from the beginning. */
@@ -60,6 +64,10 @@ export interface Reading {
   ask(asking: Asking): void;
   /** Grows with every request: tells which was sent later. */
   tick(): number;
+  /** What the storage has of it. */
+  restore(read: AskedRead): Promise<readonly KeptPart[]>;
+  /** @param parts none: it is to be forgotten */
+  keep(read: AskedRead, parts: readonly LoadedPart[]): void;
   opened(read: OpenRead): void;
   closed(read: OpenRead): void;
 }
@@ -79,6 +87,13 @@ export interface OpenRead {
 interface Moment {
   readonly askedAt: number;
   readonly horizon: Horizon;
+}
+
+export interface LoadedPart extends Moment {
+  readonly after: string | null;
+  readonly until: string | null;
+  readonly size: number | null;
+  readonly content: Content;
 }
 
 /** A part of a list with bounds and a mark of its own. */
@@ -128,6 +143,10 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
   private readonly listeners = new Set<(state: ReadState<Data>) => void>();
   private current: ReadState<Data> = NOTHING;
   private hasChanged = false;
+  /** Nothing is asked for until it is known what the storage has. */
+  private restoring: 'not yet' | 'now' | 'done' = 'not yet';
+  /** The storage has something else. */
+  private isDirty = false;
 
   constructor(
     private readonly client: Reading,
@@ -160,7 +179,7 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
       this.client.opened(this);
       this.changed();
       this.publish(); // commands may have been given while nobody looked
-      this.refresh();
+      void this.restore();
     }
 
     own(this.current);
@@ -174,6 +193,10 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
   }
 
   refresh(): void {
+    if (this.restoring !== 'done') {
+      return;
+    }
+
     for (const part of this.parts) {
       part.failures = 0;
       this.request(part);
@@ -190,6 +213,7 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
 
     last.until = end; // from now on what is added after it belongs to the next one
     last.revision++;
+    this.isDirty = true;
     const next = new Part(end, null, this.read.size);
     this.parts.push(next);
     this.request(next);
@@ -204,6 +228,12 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     }
 
     this.hasChanged = false;
+
+    if (this.isDirty) {
+      this.isDirty = false;
+      this.client.keep(this.read, this.loaded);
+    }
+
     const state = this.now();
 
     if (Object.entries(state).some(([name, value]) => !Object.is(value, this.current[name as keyof ReadState<Data>]))) {
@@ -213,6 +243,36 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
         listener(this.current);
       }
     }
+  }
+
+  /** The parts that have come, up to the first that has not. */
+  private get loaded(): readonly LoadedPart[] {
+    const missing = this.parts.findIndex(({ content }) => content === null);
+
+    return (missing < 0 ? this.parts : this.parts.slice(0, missing)) as readonly LoadedPart[];
+  }
+
+  private async restore(): Promise<void> {
+    if (this.restoring === 'not yet') {
+      this.restoring = 'now';
+      const parts = await this.client.restore(this.read);
+      this.restoring = 'done';
+
+      if (parts.length > 0) {
+        this.parts = parts.map(({ after, until, size, rank, horizon, content }) => {
+          const part = new Part(after, until, size);
+          part.content = unpacked(content);
+          part.askedAt = rank - parts.length; // before everything that is asked for now
+          part.horizon = new Horizon(horizon);
+
+          return part;
+        });
+        this.changed();
+        this.publish();
+      }
+    }
+
+    this.refresh();
   }
 
   private now(): ReadState<Data> {
@@ -267,7 +327,7 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
 
       for (const record of shown(now, this.read.plan, { pending, first: (type, key) => this.client.first(type, key) })) {
         records.push({ record, askedAt: part.askedAt });
-        latest.set(record.$key, Math.max(part.askedAt, latest.get(record.$key) ?? 0));
+        latest.set(record.$key, Math.max(part.askedAt, latest.get(record.$key) ?? -Infinity));
       }
     });
 
@@ -385,6 +445,7 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
   }
 
   private put(part: Part, content: Content, { askedAt, horizon }: Moment): void {
+    this.isDirty ||= content !== part.content || this.client.differ(part.horizon, horizon);
     part.content = content;
     part.askedAt = askedAt;
     part.horizon = horizon;
@@ -429,6 +490,7 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     if (error.code === 'denied') {
       const first = new Part(null, null, this.read.size);
       this.parts = [first];
+      this.isDirty = true;
       this.fail(first, new ReadFailure(error.code, error.detail));
 
       return;

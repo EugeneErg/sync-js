@@ -31,25 +31,28 @@ it.each(stories)('the commands of the story %s', async (_, { steps: [first] }) =
   });
   const ends = new Map<number, unknown>();
 
-  for (const { name, args = {} } of commands) {
-    const { seq, done } = sync.run(name as 'renameBook', args as { id: string; title: string });
+  const numbers = new Map<string, number>();
+
+  for (const { seq, name, args = {} } of commands) {
+    const { id, done } = sync.run(name as 'renameBook', args as { id: string; title: string });
+    numbers.set(id, seq);
     done.then((result) => { ends.set(seq, result); }, (error: unknown) => { ends.set(seq, (error as Rejected).code); });
   }
 
   await vi.advanceTimersByTimeAsync(20);
   const asked = commands.map(({ seq, name, args = {} }) => ({ seq, name, args }));
-  const refused = sync.queue.state.rejected.filter(({ reason }) => reason.code === 'invalid_args').map(({ seq }) => seq);
+  const refused = sync.queue.state.rejected.filter(({ reason }) => reason.code === 'invalid_args').map(({ id }) => numbers.get(id));
 
   expect(sent.flat().map(({ seq, name, args }) => ({ seq, name, args }))).toEqual(asked.filter(({ seq }) => !refused.includes(seq)));
   expect(Object.fromEntries(ends)).toEqual(Object.fromEntries(response.outcomes.map((outcome: Outcome) => [outcome.seq, outcome.status === 'done' ? outcome.result : outcome.error.code])));
 
-  for (const { seq, reason } of sync.queue.state.rejected) {
-    const outcome = response.outcomes.find((one) => one.seq === seq);
+  for (const { id, reason } of sync.queue.state.rejected) {
+    const outcome = response.outcomes.find((one) => one.seq === numbers.get(id));
 
     if (outcome?.status === 'rejected' && outcome.error.errors !== undefined) {
       expect(reason.violations.map(({ pointer }) => pointer).toSorted()).toEqual(outcome.error.errors.map(({ pointer }) => pointer).toSorted());
     }
   }
 
-  sync.close({ pending: 'discard' });
+  await sync.close({ pending: 'discard' });
 });

@@ -6,7 +6,7 @@ export interface Schema {
   readonly types: Readonly<Record<string, SchemaType>>;
   readonly reads: Readonly<Record<string, SchemaRead>>;
   readonly commands?: Readonly<Record<string, SchemaCommand>>;
-  readonly limits: { readonly page: number; readonly commands?: number };
+  readonly limits: { readonly page: number; readonly commands?: number; readonly retentionDays?: number };
   readonly $defs?: Readonly<Record<string, unknown>>;
 }
 

@@ -45,8 +45,8 @@ beforeEach(() => {
   sync = client();
 });
 
-afterEach(() => {
-  sync.close({ pending: 'discard' });
+afterEach(async () => {
+  await sync.close({ pending: 'discard' });
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -59,7 +59,7 @@ describe('a command', () => {
     const run = sync.run('renameBook', { id: 1, title: 'Dune' });
 
     expect(seen).toEqual([['1', '2'], ['Dune*', '2']]);
-    expect(sync.queue.state.waiting).toEqual([{ seq: 1, name: 'renameBook', args: { id: 1, title: 'Dune' }, isSent: false, attempts: 0, error: null }]);
+    expect(sync.queue.state.waiting).toEqual([{ id: run.id, name: 'renameBook', args: { id: 1, title: 'Dune' }, isSent: false, attempts: 0, error: null }]);
     await pass(100);
 
     expect(await ended(run.done)).toBeNull();
@@ -87,8 +87,8 @@ describe('a command', () => {
 
     expect(await ended(run.done)).toBe('title_taken');
     expect(titles(books)).toEqual(['1', '2']);
-    expect(sync.queue.state.rejected).toMatchObject([{ seq: 1, name: 'renameBook', args: { id: 1, title: 'Dune' }, reason: { code: 'title_taken', message: 'There is such a title.', violations: [{ pointer: '/title', code: 'unique', detail: 'It is taken.' }] } }]);
-    sync.queue.dismiss(1);
+    expect(sync.queue.state.rejected).toMatchObject([{ id: run.id, name: 'renameBook', args: { id: 1, title: 'Dune' }, reason: { code: 'title_taken', message: 'There is such a title.', violations: [{ pointer: '/title', code: 'unique', detail: 'It is taken.' }] } }]);
+    sync.queue.dismiss(run.id);
     expect(sync.queue.state.rejected).toEqual([]);
   });
 
@@ -116,7 +116,7 @@ describe('a command', () => {
   });
 
   it('without an effect changes the screen when the server has answered', async () => {
-    sync.close();
+    await sync.close();
     sync = createClient<Shop>({ schema, fetch: server.fetch });
     const books = await open();
     sync.run('renameBook', { id: 1, title: 'Dune' });
@@ -127,7 +127,7 @@ describe('a command', () => {
   });
 
   it('whose effect fails does not hinder the others', async () => {
-    sync.close();
+    await sync.close();
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     sync = client({ effects: { ...effects, countBooks: () => { throw new Error('no'); } } });
     const books = await open();
@@ -147,7 +147,7 @@ describe('a command', () => {
   });
 
   it('goes in packs the server takes', async () => {
-    sync.close();
+    await sync.close();
     sync = client({ schema: { ...schema, limits: { page: 200, commands: 2 } } });
     [1, 2, 3].forEach((id) => sync.run('reviseBook', { id }));
     await pass(100);
@@ -237,7 +237,7 @@ describe('what the data hold', () => {
   });
 
   it('may be a record another read knows', async () => {
-    sync.close();
+    await sync.close();
     sync = client({ effects: { countBooks: (draft) => { draft.read('books', () => true).append(2); draft.read('books', () => true).append(99); }, joinBooks: (draft, { ids }) => { ids.forEach((id) => { draft.update('book', id, { title: 'joined' }); }); } } });
     const books = await open();
     server.books = server.books.slice(0, 1);
@@ -267,7 +267,7 @@ describe('what the data hold', () => {
   });
 
   it('is asked for without the commands when the server does none', async () => {
-    sync.close();
+    await sync.close();
     const { protocol, types, reads, limits } = schema;
     sync = client({ schema: { protocol, types, reads, limits } });
     const books = await open();
@@ -276,7 +276,7 @@ describe('what the data hold', () => {
   });
 
   it('has no version when the type has none', async () => {
-    sync.close();
+    await sync.close();
     sync = client({ schema: { ...schema, types: JSON.parse(JSON.stringify(schema.types), (name, value: unknown) => (name === 'version' ? undefined : value)) as Schema['types'], limits: { page: 200 } } });
     await open();
     sync.run('renameBook', { id: 1, title: 'a' });
@@ -338,7 +338,7 @@ describe('a new record', () => {
     await pass();
 
     expect(await Promise.all(runs.map(({ done }) => ended(done)))).toEqual(['title_taken', 'dependency_failed', 'dependency_failed', 'not yet']);
-    expect(sync.queue.state.rejected.map(({ seq }) => seq)).toEqual([1, 2, 3]);
+    expect(sync.queue.state.rejected.map(({ id: one }) => one)).toEqual(runs.slice(0, 3).map(({ id: one }) => one));
   });
 
   it('that nobody will create is not waited for', async () => {
@@ -410,8 +410,8 @@ describe('the order', () => {
 });
 
 describe('a replaceable command', () => {
-  beforeEach(() => {
-    sync.close();
+  beforeEach(async () => {
+    await sync.close();
     const { commands = {} } = schema;
     sync = client({ schema: { ...schema, commands: { ...commands, renameBook: { ...commands.renameBook, replaceable: true }, continueBook: { ...commands.continueBook, replaceable: true } } } });
   });
@@ -436,17 +436,17 @@ describe('a replaceable command', () => {
     await pass();
     sync.run('renameBook', { id: 1, title: 'd' });
 
-    expect(sync.queue.state.waiting.map(({ seq }) => seq)).toEqual([1, 2, 3, 4]);
+    expect(sync.queue.state.waiting.map(({ args }) => args.title)).toEqual(['a', undefined, 'c', 'd']);
   });
 
   it('ends as the later one ends', async () => {
     const first = sync.run('renameBook', { id: 1, title: 'a' });
-    sync.run('renameBook', { id: 1, title: 'c' });
+    const last = sync.run('renameBook', { id: 1, title: 'c' });
     server.command = () => ({ code: 'no', detail: 'No.' });
     await pass();
 
     expect(await ended(first.done)).toBe('no');
-    expect(sync.queue.state.rejected.map(({ seq }) => seq)).toEqual([2]);
+    expect(sync.queue.state.rejected.map(({ id }) => id)).toEqual([last.id]);
   });
 });
 
@@ -494,15 +494,15 @@ describe('without a connection', () => {
     const id = sync.newId('book');
     const run = sync.run('createBook', { id, title: 'New' });
     const review = sync.run('renameBook', { id, title: 'Newer' });
-    expect(sync.queue.cancel(1)).toBe(true);
-    expect([sync.queue.cancel(1), sync.queue.cancel(7)]).toEqual([false, false]);
+    expect(await sync.queue.cancel(run.id)).toBe(true);
+    expect(await Promise.all([sync.queue.cancel(run.id), sync.queue.cancel('a')])).toEqual([false, false]);
 
     expect(await Promise.all([ended(run.done), ended(review.done)])).toEqual(['cancelled', 'dependency_failed']);
     expect(titles(books)).toEqual(['1', '2']);
     server.troubles.push(lost);
-    sync.run('reviseBook', { id: 1 });
+    const late = sync.run('reviseBook', { id: 1 });
     await pass();
-    expect(sync.queue.cancel(3)).toBe(false);
+    expect(await sync.queue.cancel(late.id)).toBe(false);
   });
 
   it('a server that does not say what became of the commands is only asked', async () => {
@@ -532,7 +532,7 @@ describe('a refusal of the whole request', () => {
     sync.run('reviseBook', { id: 1 });
     await pass();
 
-    expect(sync.queue.state).toMatchObject({ waiting: [{ seq: 1 }], stopped: { code: 'protocol_unsupported' } });
+    expect(sync.queue.state).toMatchObject({ waiting: [{ name: 'reviseBook' }], stopped: { code: 'protocol_unsupported' } });
   });
 
   it.each([[400, 'malformed'], [413, 'too_large']])('finds the one that is wrong: %s', async (status, code) => {
@@ -559,8 +559,8 @@ describe('the queue', () => {
 
   it('is not lost by closing the client', async () => {
     sync.run('reviseBook', { id: 1 });
-    expect(() => { sync.close(); }).toThrow(new PendingCommands('There are 1 commands that are not done yet.'));
-    sync.close({ pending: 'discard' });
+    await expect(sync.close()).rejects.toThrow(new PendingCommands('There are 1 commands that are not done yet.'));
+    await sync.close({ pending: 'discard' });
     await pass(1000);
 
     expect(server.requests).toHaveLength(0);
