@@ -1,0 +1,127 @@
+{
+    "about": "The reviews of all the books of a page take one call; an owner without a list has an empty one.",
+    "user": "anna",
+    "steps": [
+        {
+            "calls": {
+                "books": 1,
+                "reviews": 1
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "reviews": {
+                                "page": {
+                                    "size": 2
+                                },
+                                "select": {
+                                    "text": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 3
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            },
+                            {
+                                "$": 2
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "reviews": {
+                                        "items": [
+                                            {
+                                                "$": 3
+                                            },
+                                            {
+                                                "$": 4
+                                            }
+                                        ],
+                                        "end": "c32",
+                                        "more": true
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "reviews": {
+                                        "items": [
+                                            {
+                                                "$": 5
+                                            }
+                                        ],
+                                        "end": "c34",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "reviews": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "review",
+                                "k": "31",
+                                "v": {
+                                    "text": "I read it every year."
+                                }
+                            },
+                            {
+                                "t": "review",
+                                "k": "32",
+                                "v": {
+                                    "text": "Too dry."
+                                }
+                            },
+                            {
+                                "t": "review",
+                                "k": "34",
+                                "v": {
+                                    "text": "Worse than the first."
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c3",
+                        "more": true
+                    }
+                }
+            }
+        }
+    ]
+}

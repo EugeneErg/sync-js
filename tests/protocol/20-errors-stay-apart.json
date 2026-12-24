@@ -1,0 +1,197 @@
+{
+    "about": "An error belongs to its portion, the others are answered.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "ok": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 1
+                        }
+                    },
+                    "unknown": {
+                        "name": "nothing",
+                        "select": {}
+                    },
+                    "field": {
+                        "name": "books",
+                        "select": {
+                            "colour": true
+                        }
+                    },
+                    "link": {
+                        "name": "books",
+                        "select": {
+                            "author": true
+                        }
+                    },
+                    "both": {
+                        "name": "books",
+                        "select": {
+                            "title": {}
+                        }
+                    },
+                    "args": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "args": {
+                            "genre": 5,
+                            "extra": 1
+                        }
+                    },
+                    "denied": {
+                        "name": "secrets",
+                        "select": {}
+                    },
+                    "broken": {
+                        "name": "broken",
+                        "select": {}
+                    },
+                    "page": {
+                        "name": "book",
+                        "args": {
+                            "id": "1"
+                        },
+                        "select": {},
+                        "page": {
+                            "size": 1
+                        }
+                    },
+                    "size": {
+                        "name": "books",
+                        "select": {},
+                        "page": {
+                            "size": 0
+                        }
+                    },
+                    "record": {
+                        "name": "$record",
+                        "args": {
+                            "type": "review",
+                            "key": "31"
+                        },
+                        "select": {}
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "unknown": {
+                        "kind": "error",
+                        "error": {
+                            "code": "unknown_read",
+                            "detail": "There is no read 'nothing'."
+                        }
+                    },
+                    "field": {
+                        "kind": "error",
+                        "error": {
+                            "code": "unknown_field",
+                            "detail": "'book' has no field 'colour'."
+                        }
+                    },
+                    "link": {
+                        "kind": "error",
+                        "error": {
+                            "code": "invalid_select",
+                            "detail": "select/author is a link, it needs select."
+                        }
+                    },
+                    "both": {
+                        "kind": "error",
+                        "error": {
+                            "code": "unknown_field",
+                            "detail": "'book' has no link 'title'."
+                        }
+                    },
+                    "page": {
+                        "kind": "error",
+                        "error": {
+                            "code": "invalid_select",
+                            "detail": "'book' has no pages."
+                        }
+                    },
+                    "size": {
+                        "kind": "error",
+                        "error": {
+                            "code": "invalid_select",
+                            "detail": "page must have a positive size, and the cursors after and until as strings."
+                        }
+                    },
+                    "record": {
+                        "kind": "error",
+                        "error": {
+                            "code": "invalid_args",
+                            "detail": "args/type must name a type whose records can be found by a key."
+                        }
+                    },
+                    "ok": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c1",
+                        "more": true
+                    },
+                    "args": {
+                        "kind": "error",
+                        "error": {
+                            "code": "invalid_args",
+                            "detail": "/genre: It must be of type string.; /extra: There is no such argument.",
+                            "errors": [
+                                {
+                                    "pointer": "/genre",
+                                    "code": "type",
+                                    "detail": "It must be of type string."
+                                },
+                                {
+                                    "pointer": "/extra",
+                                    "code": "unknown",
+                                    "detail": "There is no such argument."
+                                }
+                            ]
+                        }
+                    },
+                    "denied": {
+                        "kind": "error",
+                        "error": {
+                            "code": "denied",
+                            "detail": "This is not for you to read."
+                        }
+                    },
+                    "broken": {
+                        "kind": "error",
+                        "error": {
+                            "code": "internal",
+                            "detail": "The server failed to read this."
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,151 @@
+{
+    "about": "A cycle in the data ends the tree: a record is opened once.",
+    "user": "anna",
+    "steps": [
+        {
+            "change": {
+                "put": {
+                    "comment": {
+                        "1": {
+                            "parent": 6
+                        }
+                    }
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "$record",
+                        "args": {
+                            "type": "comment",
+                            "key": "1"
+                        },
+                        "select": {
+                            "replies~2": {
+                                "field": "replies",
+                                "page": {
+                                    "size": 5
+                                },
+                                "select": {
+                                    "text": true,
+                                    "replies": {
+                                        "page": {
+                                            "size": 5
+                                        },
+                                        "repeat": 100
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "comment",
+                                "k": "1",
+                                "v": {
+                                    "replies~2": {
+                                        "items": [
+                                            {
+                                                "$": 1
+                                            },
+                                            {
+                                                "$": 2
+                                            }
+                                        ],
+                                        "end": "c4",
+                                        "more": false
+                                    },
+                                    "text": "first",
+                                    "replies": {
+                                        "items": [
+                                            {
+                                                "$": 1
+                                            },
+                                            {
+                                                "$": 2
+                                            }
+                                        ],
+                                        "end": "c4",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "3",
+                                "v": {
+                                    "text": "re: first",
+                                    "replies": {
+                                        "items": [
+                                            {
+                                                "$": 3
+                                            }
+                                        ],
+                                        "end": "c5",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "4",
+                                "v": {
+                                    "text": "re: first again",
+                                    "replies": {
+                                        "items": [],
+                                        "end": null,
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "5",
+                                "v": {
+                                    "text": "re: re: first",
+                                    "replies": {
+                                        "items": [
+                                            {
+                                                "$": 4
+                                            }
+                                        ],
+                                        "end": "c6",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "comment",
+                                "k": "6",
+                                "v": {
+                                    "text": "deep",
+                                    "replies": {
+                                        "items": [
+                                            {
+                                                "$": 0
+                                            }
+                                        ],
+                                        "end": "c1",
+                                        "more": false
+                                    }
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": []
+                    }
+                }
+            }
+        }
+    ]
+}

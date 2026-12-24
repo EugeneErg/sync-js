@@ -1,0 +1,360 @@
+{
+    "about": "One user in two browsers: each has its own marks, and reading in the one takes no change away from the other.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 2
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune",
+                                    "author": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah",
+                                    "author": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "name": "Herbert"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books",
+                            "author:7"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 2
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune",
+                                    "author": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah",
+                                    "author": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "name": "Herbert"
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": [
+                            "books",
+                            "author:7"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "change": {
+                "put": {
+                    "book": {
+                        "1": {
+                            "title": "Dune, 1965",
+                            "revision": 2
+                        }
+                    }
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 2,
+                                    "title": "Dune, 1965",
+                                    "author": {
+                                        "$": 1
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7"
+                            }
+                        ],
+                        "gone": [],
+                        "mark": "@m3",
+                        "topics": [
+                            "books",
+                            "author:7"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "change": {
+                "put": {
+                    "author": {
+                        "7": {
+                            "name": "Frank Herbert"
+                        }
+                    }
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m2"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 2,
+                                    "title": "Dune, 1965",
+                                    "author": {
+                                        "$": 1
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "name": "Frank Herbert"
+                                }
+                            }
+                        ],
+                        "gone": [],
+                        "mark": "@m4",
+                        "topics": [
+                            "books",
+                            "author:7"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m3"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "refs": [
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "name": "Frank Herbert"
+                                }
+                            }
+                        ],
+                        "gone": [],
+                        "mark": "@m5",
+                        "topics": [
+                            "books",
+                            "author:7"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m4"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "same",
+                        "mark": "@m4"
+                    }
+                }
+            }
+        }
+    ]
+}

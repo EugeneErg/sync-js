@@ -1,0 +1,165 @@
+{
+    "about": "A record the user may not see is the same as one that does not exist: null, and its key is not in the answer.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "args": {
+                            "genre": "poems"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 1,
+                                    "author": null
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "5",
+                                "v": {
+                                    "revision": 1,
+                                    "author": null
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "author:9",
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": false
+                    }
+                }
+            }
+        },
+        {
+            "user": "admin",
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "args": {
+                            "genre": "poems"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "4",
+                                "v": {
+                                    "revision": 1,
+                                    "author": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "5",
+                                "v": {
+                                    "revision": 1,
+                                    "author": null
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "9",
+                                "v": {
+                                    "name": "Nobody"
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": [
+                            "author:9",
+                            "books"
+                        ],
+                        "end": "c5",
+                        "more": false
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "book",
+                        "args": {
+                            "id": "404"
+                        },
+                        "select": {
+                            "title": true
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": null,
+                        "refs": [],
+                        "mark": "@m3",
+                        "topics": [
+                            "book:404"
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

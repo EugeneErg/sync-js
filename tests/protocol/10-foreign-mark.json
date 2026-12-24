@@ -1,0 +1,292 @@
+{
+    "about": "A mark serves only the user, the read, the args and the selection it was given for, but any page.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 2
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "user": "boris",
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah"
+                                }
+                            }
+                        ],
+                        "mark": "@m2",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "user": "anna",
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "extra": true
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune",
+                                    "extra": {
+                                        "$$": 1
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah",
+                                    "extra": {
+                                        "$$$": [
+                                            {
+                                                "$$": 5
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "mark": "@m3",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m1",
+                        "args": {
+                            "genre": "sf"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah"
+                                }
+                            }
+                        ],
+                        "mark": "@m4",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 1
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "root": [
+                            {
+                                "$": 0
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1"
+                            }
+                        ],
+                        "gone": [
+                            [
+                                "book",
+                                "2"
+                            ]
+                        ],
+                        "mark": "@m5",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c1",
+                        "more": true
+                    }
+                }
+            }
+        }
+    ]
+}

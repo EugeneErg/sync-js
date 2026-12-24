@@ -1,0 +1,150 @@
+{
+    "about": "One link with different pages and args lives under two names.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "book",
+                        "args": {
+                            "id": "1"
+                        },
+                        "select": {
+                            "reviews": {
+                                "page": {
+                                    "size": 1
+                                },
+                                "select": {
+                                    "rating": true
+                                }
+                            },
+                            "reviews~2": {
+                                "field": "reviews",
+                                "args": {
+                                    "rating": 5
+                                },
+                                "page": {
+                                    "size": 5
+                                },
+                                "select": {
+                                    "text": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "reviews": {
+                                        "items": [
+                                            {
+                                                "$": 1
+                                            }
+                                        ],
+                                        "end": "c31",
+                                        "more": true
+                                    },
+                                    "reviews~2": {
+                                        "items": [
+                                            {
+                                                "$": 1
+                                            },
+                                            {
+                                                "$": 2
+                                            }
+                                        ],
+                                        "end": "c33",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "review",
+                                "k": "31",
+                                "v": {
+                                    "rating": 5,
+                                    "text": "I read it every year."
+                                }
+                            },
+                            {
+                                "t": "review",
+                                "k": "33",
+                                "v": {
+                                    "text": "A classic."
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "book:1"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "book",
+                        "args": {
+                            "id": "1"
+                        },
+                        "select": {
+                            "reviews": {
+                                "page": {
+                                    "size": 1
+                                },
+                                "select": {
+                                    "rating": true
+                                }
+                            },
+                            "author": {
+                                "select": {
+                                    "best": {
+                                        "select": {
+                                            "reviews": {
+                                                "page": {
+                                                    "size": 2
+                                                },
+                                                "select": {
+                                                    "rating": true
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "error",
+                        "error": {
+                            "code": "invalid_select",
+                            "detail": "select/author/best/reviews: 'reviews' of 'book' is asked with other args or another page elsewhere, give it a second name."
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

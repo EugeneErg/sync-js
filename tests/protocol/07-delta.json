@@ -1,0 +1,206 @@
+{
+    "about": "Only what changed is sent: a renamed author, a book which left and a book which came. Nothing changed: same.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 2
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune",
+                                    "author": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah",
+                                    "author": {
+                                        "$": 2
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "name": "Herbert"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books",
+                            "author:7"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "change": {
+                "put": {
+                    "author": {
+                        "7": {
+                            "name": "Frank Herbert"
+                        }
+                    }
+                },
+                "drop": {
+                    "book": [
+                        "2"
+                    ]
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1"
+                            },
+                            {
+                                "t": "book",
+                                "k": "3",
+                                "v": {
+                                    "revision": 4,
+                                    "title": "Solaris",
+                                    "author": {
+                                        "$": 3
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "name": "Frank Herbert"
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "8",
+                                "v": {
+                                    "name": "Lem"
+                                }
+                            }
+                        ],
+                        "gone": [
+                            [
+                                "book",
+                                "2"
+                            ]
+                        ],
+                        "mark": "@m2",
+                        "topics": [
+                            "books",
+                            "author:7",
+                            "author:8"
+                        ],
+                        "end": "c3",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            }
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m2"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "same",
+                        "mark": "@m2"
+                    }
+                }
+            }
+        }
+    ]
+}

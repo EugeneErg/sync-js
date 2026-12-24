@@ -1,0 +1,169 @@
+{
+    "about": "The answer with a new mark was lost: the old mark still gives the right difference.",
+    "user": "anna",
+    "steps": [
+        {
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 2
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "full",
+                        "root": [
+                            {
+                                "$": 0
+                            },
+                            {
+                                "$": 1
+                            }
+                        ],
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune Messiah"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "change": {
+                "put": {
+                    "book": {
+                        "1": {
+                            "title": "A"
+                        }
+                    }
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "A"
+                                }
+                            }
+                        ],
+                        "gone": [],
+                        "mark": "@m2",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        },
+        {
+            "change": {
+                "put": {
+                    "book": {
+                        "2": {
+                            "title": "B"
+                        }
+                    }
+                }
+            },
+            "request": {
+                "reads": {
+                    "p": {
+                        "name": "books",
+                        "select": {
+                            "title": true
+                        },
+                        "page": {
+                            "size": 2
+                        },
+                        "mark": "@m1"
+                    }
+                }
+            },
+            "response": {
+                "outcomes": null,
+                "reads": {
+                    "p": {
+                        "kind": "delta",
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "A"
+                                }
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "B"
+                                }
+                            }
+                        ],
+                        "gone": [],
+                        "mark": "@m3",
+                        "topics": [
+                            "books"
+                        ],
+                        "end": "c2",
+                        "more": true
+                    }
+                }
+            }
+        }
+    ]
+}
