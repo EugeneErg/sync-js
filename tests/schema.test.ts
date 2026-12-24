@@ -7,7 +7,7 @@ it('sends the keys of records as texts, and nothing else', () => {
 });
 
 it('knows which commands the data hold', () => {
-  const horizon = new Horizon({ client: 'a', since: 5, waiting: [3, 4] }, [{ seq: 4, status: 'done', ids: {}, result: null, topics: [] }, { seq: 8, status: 'done', ids: {}, result: null, topics: [] }]);
+  const horizon = new Horizon({ since: 5, waiting: [3, 4] }, [{ seq: 4, status: 'done', ids: {}, result: null, topics: [] }, { seq: 8, status: 'done', ids: {}, result: null, topics: [] }]);
 
   expect([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((seq) => horizon.has(seq))).toEqual([1, 2, 4, 5, 8]);
   expect(new Horizon(null).has(1)).toBe(false);

@@ -28,6 +28,7 @@ export class Exchange {
   private waiting: Asking[] = [];
   private timer: ReturnType<typeof setTimeout> | undefined;
   private failures = 0;
+  private isClosed = false;
 
   /** What was known when the requests that are on their way were sent. */
   private readonly underway = new Set<Horizon>();
@@ -38,6 +39,10 @@ export class Exchange {
   ) {}
 
   ask(asking: Asking): void {
+    if (this.isClosed) {
+      return;
+    }
+
     this.waiting.push(asking);
 
     if (this.failures === 0) {
@@ -59,6 +64,7 @@ export class Exchange {
   }
 
   close(): void {
+    this.isClosed = true;
     clearTimeout(this.timer);
     this.waiting = [];
   }

@@ -1,10 +1,12 @@
 export { Client, type ClientOptions, createClient, PendingCommands, type ReadOptions } from './client.js';
 export type { DraftList } from './effects.js';
-export type { Violation } from './protocol.js';
+export { indexedDb, type IndexedDbOptions } from './indexed-db.js';
+export type { Json, Violation } from './protocol.js';
 export { type Queue, type QueueState, Rejected, type RejectedCommand, type Run, type WaitingCommand } from './queue.js';
 export { type Read, ReadFailure, type ReadState } from './read.js';
 export { type Schema, WrongCommand, WrongRead } from './schema.js';
 export { type Many, many, type ManyOptions, type Repeat, repeat, type RepeatOptions } from './selection.js';
+export { memory, type OpenStorage, type Storage, type Table, type TableKey, type Tables } from './storage.js';
 export type { Surroundings } from './surroundings.js';
 export type { CommandShape, Effects, ReadShape, Shape, TypedDraft, TypeShape } from './types.js';
 export { hasMore } from './view.js';

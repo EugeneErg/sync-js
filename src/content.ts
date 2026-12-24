@@ -50,7 +50,7 @@ export function applied(before: Content | null, answer: FullAnswer | DeltaAnswer
   }
 
   if (answer.kind === 'same') {
-    return { ...before, mark: answer.mark };
+    return before.mark === answer.mark ? before : { ...before, mark: answer.mark };
   }
 
   const read = new Answered(answer.refs);

@@ -4,7 +4,7 @@ The client of [sync](https://github.com/EugeneErg/sync): the front chooses the d
 
 It speaks [the sync standard](https://eugeneerg.github.io/docs/standards/sync/), so the server may be any one that does.
 
-> Being made: storage on the device, more of a nested list, types made from the schema. **The queue lives in memory so far:** a page that was closed forgets the commands not sent yet. Not on npm yet, and nothing is stable before 1.0.
+> Being made: more of a nested list, types made from the schema, signals, files. Not on npm yet, and nothing is stable before 1.0.
 
 ## Reading
 
@@ -93,7 +93,7 @@ sync.run('renameBook', { id, title: 'Dune Messiah' });     // the server has not
 - **What breaks the rules of the schema is refused at once**, without a request: `invalid_args`.
 - `$pending` of a record tells whether it holds something the server has not confirmed.
 
-`done` gives the result, or throws `Rejected` with `code`, `message` and `violations`. It need not be waited for: everything is in the queue too.
+`saved` tells that the command is on the device: if the page is closed now, it will be done. `done` gives the result, or throws `Rejected` with `code`, `message` and `violations`. It need not be waited for: everything is in the queue too.
 
 ### Effects
 
@@ -117,12 +117,38 @@ sync.queue.subscribe(({ waiting, rejected, stopped }) => { /* … */ });
 
 | | |
 |---|---|
-| `waiting` | the commands not done yet: `seq`, `name`, `args`, `isSent`, `attempts`, `error` of the last attempt |
-| `rejected` | the refused ones with the `reason`, until `dismiss(seq)` |
+| `waiting` | the commands not done yet: `id`, `name`, `args`, `isSent`, `attempts`, `error` of the last attempt |
+| `rejected` | the refused ones with the `reason`, until `dismiss(id)` |
 | `stopped` | why nothing is sent at all: the user has to sign in, or the client is too old. `resume()` goes on |
-| `cancel(seq)` | takes back a command that was never sent, and those that need the record it creates |
+| `cancel(id)` | takes back a command that was never sent, and those that need the record it creates. Gives `false` when it is too late |
 
-`sync.close()` throws `PendingCommands` while something waits; `close({ pending: 'discard' })` does not ask.
+## On the device
+
+```ts
+import { createClient, indexedDb } from '@eugene-erg/sync';
+
+const sync = createClient<Shop>({ schema, storage: indexedDb({ account: user.id }) });
+```
+
+- **What was read is shown at once** the next time, and without a connection too; then it is refreshed by the difference.
+- **What was not sent is sent the next time**, and its effect is on the screen from the start.
+- **All the windows have one queue.** A command given in one is seen in the others, and one window sends at a time.
+- **Everyone has a storage of his own**, by `account`. When another user signs in, close this client and make a new one.
+
+Without `storage` the same is kept until the page is closed: a list the user comes back to is here at once.
+
+| `await sync.close(…)` | |
+|---|---|
+| `()` | everything stays for the next time. Without a storage that stays, throws `PendingCommands` while something waits |
+| `{ data: 'forget' }` | the user signs out: nothing of his is left on the device. Throws `PendingCommands` too |
+| `{ pending: 'discard' }` | the commands not done may be lost |
+
+- **What nobody has looked at for 30 days is forgotten**, and all but the last 200 reads. A new schema of the types or reads begins them anew; the commands stay.
+- **A command sent longer ago than the server remembers** (`retentionDays`) and never answered is not sent again, or it might be done twice. It is refused with `unknown`, and the user decides.
+- **When the device cannot keep a command**, the reads give their place. If that is not enough, it is refused with `not_saved`. When there is no storage at all, the client works as without one and says so in the console.
+- A browser may clear a storage by itself when the disk is full; `navigator.storage.persist()` asks it not to.
+
+Another place, such as SQLite of a telephone, is an object with the interface `Storage`: a few tables, a transaction, a word to the others.
 
 ## In React
 
