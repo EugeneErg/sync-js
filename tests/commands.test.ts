@@ -310,7 +310,7 @@ describe('a new record', () => {
 
   it('is opened by its first key, before and after the server knows it', async () => {
     const id = sync.newId('book');
-    const book = sync.read('book', { id: id as unknown as number }, { title: true });
+    const book = sync.read('book', { id: id }, { title: true });
     book.subscribe(() => undefined);
     await pass();
     expect([server.requests.length, book.state]).toEqual([0, { data: null, status: 'ready', stale: false, error: null, hasMore: false }]);

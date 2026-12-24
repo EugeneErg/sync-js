@@ -8,5 +8,5 @@ export { type Schema, WrongCommand, WrongRead } from './schema.js';
 export { type Many, many, type ManyOptions, type Repeat, repeat, type RepeatOptions } from './selection.js';
 export { memory, type OpenStorage, type Storage, type Table, type TableKey, type Tables } from './storage.js';
 export type { Surroundings } from './surroundings.js';
-export type { CommandShape, Effects, ReadShape, Shape, TypedDraft, TypeShape } from './types.js';
+export type { CommandShape, DataOf, Effects, ReadShape, Shape, TypedDraft, TypeShape } from './types.js';
 export { hasMore } from './view.js';

@@ -12,7 +12,7 @@ export interface Schema {
 
 export interface SchemaType {
   readonly key: { readonly name: string; readonly type: string };
-  readonly version?: { readonly name: string };
+  readonly version?: { readonly name: string; readonly schema?: unknown };
   readonly fields: Readonly<Record<string, SchemaField>>;
 }
 
@@ -22,6 +22,8 @@ export interface SchemaField extends SchemaArguments {
   readonly one?: string;
   readonly many?: string;
   readonly paged?: boolean;
+  /** Some users do not see it. */
+  readonly hidden?: boolean;
 }
 
 export interface SchemaRead extends SchemaArguments {
@@ -47,6 +49,9 @@ export interface SchemaKey {
 export interface SchemaCommand extends SchemaArguments {
   readonly anyVersion?: boolean;
   readonly replaceable?: boolean;
+  readonly result?: unknown;
+  /** The reasons of the project by their codes. */
+  readonly rejects?: Readonly<Record<string, string>>;
 }
 
 /** What a program has asked for is not in the schema: a mistake of its code. */

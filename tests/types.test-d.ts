@@ -1,5 +1,5 @@
 import { expect, expectTypeOf, it } from 'vitest';
-import { createClient, many, repeat } from '../src/index.js';
+import { createClient, type DataOf, many, repeat } from '../src/index.js';
 import { schema, type Shop } from './shop.js';
 
 const sync = createClient<Shop>({ schema });
@@ -97,4 +97,14 @@ it('knows the effects', () => {
       burn: () => undefined,
     },
   });
+});
+
+it('gives the type of the data by the read', () => {
+  const books = sync.read('books', {}, { title: true });
+  const book = sync.read('book', { id: 1 }, { title: true });
+
+  expectTypeOf<DataOf<typeof books>[number]['title']>().toEqualTypeOf<string>();
+  expectTypeOf<null>().toExtend<DataOf<typeof book>>();
+  expectTypeOf<undefined>().not.toExtend<DataOf<typeof book>>();
+  expectTypeOf<DataOf<number>>().toBeNever();
 });

@@ -23,6 +23,9 @@
       "default": "./dist/index.js"
     }
   },
+  "bin": {
+    "sync-types": "dist/bin.js"
+  },
   "files": [
     "dist"
   ],
@@ -30,8 +33,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.cli.json",
     "types": "tsc --noEmit",
+    "generated": "npm run build && node dist/bin.js tests/protocol/schema.json tests/generated.ts --name Shop",
     "lint": "eslint .",
     "test": "vitest run --coverage",
     "check": "npm run types && npm run lint && npm run test && npm run build",
