@@ -55,6 +55,10 @@ describe('the types of a server', () => {
     expect(written(rules)).toBe(expected);
   });
 
+  it('may be of a server that has nothing yet', () => {
+    expect(typescript(nothing, 'Server')).toContain('export interface Server {\n  types: object;\n  reads: object;\n  commands: object;\n}\n');
+  });
+
   it('gives a name to every definition', () => {
     const text = typescript({ ...nothing, $defs: { Server: true, 'App\\Money': { type: 'string' }, AppMoney: { $ref: '#/$defs/App%5CMoney' }, 'a/b': { $ref: '#/$defs/a~1b' }, '3d': { type: 'integer' } } }, 'Server');
 

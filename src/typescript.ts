@@ -102,7 +102,7 @@ class Written {
   private key({ keyOf, newKey }: SchemaKey, rules: unknown): string {
     const { type } = rules as { readonly type?: string | readonly string[] };
     const ways = [type].flat();
-    const key = newKey === undefined && this.schema.types[keyOf ?? '']?.key.type === 'integer' ? 'number | string' : 'string';
+    const key = newKey === undefined && this.schema.types[keyOf as string]?.key.type === 'integer' ? 'number | string' : 'string';
 
     return (ways.includes('array') ? list(key) : key) + (ways.includes('null') ? ' | null' : '');
   }
@@ -217,7 +217,7 @@ function quoted(text: string): string {
 }
 
 function notes(rules: unknown): string[] {
-  const { description, deprecated } = (rules ?? {}) as Notes;
+  const { description, deprecated } = rules as Notes; // true has none of them
 
   return [...(description === undefined ? [] : [description]), ...(deprecated === true ? ['@deprecated'] : [])];
 }
