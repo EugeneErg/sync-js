@@ -1,7 +1,11 @@
-import { applied, BrokenAnswer, type Content } from './content.js';
-import { type Asking, pause, type RequestFailure } from './exchange.js';
+import { applied, BrokenAnswer, type Content, type Entry, Reference } from './content.js';
+import { pause, type RequestFailure } from './connection.js';
+import { affected, type Applying } from './effects.js';
+import type { Asking } from './exchange.js';
+import { Horizon } from './horizon.js';
 import type { AskedPortion, PortionAnswer, PortionError, Violation } from './protocol.js';
 import type { Plan, SentArguments } from './selection.js';
+import type { Schema, SchemaRead } from './schema.js';
 import { kept, listed, type Shown, shown } from './view.js';
 
 /** Why the data are not here, or are not fresh. */
@@ -31,7 +35,10 @@ export interface ReadState<Data> {
 
 export interface AskedRead {
   readonly name: string;
+  /** As they go, and as the program has given them. */
   readonly args: SentArguments;
+  readonly given: Readonly<Record<string, unknown>>;
+  readonly described: SchemaRead;
   readonly plan: Plan;
   /** null: it gives no pages. */
   readonly size: number | null;
@@ -41,7 +48,15 @@ export interface AskedRead {
 
 /** What a read needs of its client. */
 export interface Reading {
-  readonly largestPage: number;
+  readonly schema: Schema;
+  /** The commands that data with this horizon do not hold. */
+  applying(horizon: Horizon): readonly Applying[];
+  /** The arguments with the keys the server has given; null while it has not yet. */
+  real(read: AskedRead): SentArguments | null;
+  /** The key by which the screen has known a record from the beginning. */
+  first(type: string, key: string): string;
+  /** A record of any read that has all these fields. */
+  find(type: string, key: string, names: readonly string[]): Entry | null;
   ask(asking: Asking): void;
   /** Grows with every request: tells which was sent later. */
   tick(): number;
@@ -52,8 +67,18 @@ export interface Reading {
 /** A read somebody looks at. */
 export interface OpenRead {
   readonly isFollowing: boolean;
+  /** What the server has given, part by part. */
+  readonly known: readonly { readonly content: Content; readonly horizon: Horizon; readonly askedAt: number }[];
   refresh(): void;
+  /** The effects are to be laid anew. */
+  touch(): void;
   publish(): void;
+}
+
+/** When data were asked for, and which commands they hold. */
+interface Moment {
+  readonly askedAt: number;
+  readonly horizon: Horizon;
 }
 
 /** A part of a list with bounds and a mark of its own. */
@@ -62,8 +87,9 @@ class Part {
   error: ReadFailure | null = null;
   /** Grows when the part changes: an answer to a question asked before is thrown away. */
   revision = 0;
-  /** When its data were asked for. */
+  /** When its data were asked for, and which commands they hold. */
   askedAt = 0;
+  horizon = new Horizon(null);
   isAsking = false;
   isAskedAgain = false;
   failures = 0;
@@ -118,12 +144,22 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     return this.read.follow;
   }
 
+  get known(): readonly { readonly content: Content; readonly horizon: Horizon; readonly askedAt: number }[] {
+    return this.parts.flatMap(({ content, horizon, askedAt }) => (content === null ? [] : [{ content, horizon, askedAt }]));
+  }
+
+  touch(): void {
+    this.changed();
+  }
+
   subscribe(listener: (state: ReadState<Data>) => void): () => void {
     const own = (state: ReadState<Data>): void => { listener(state); }; // one function may be subscribed twice
     this.listeners.add(own);
 
     if (this.listeners.size === 1) {
       this.client.opened(this);
+      this.changed();
+      this.publish(); // commands may have been given while nobody looked
       this.refresh();
     }
 
@@ -180,10 +216,14 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
   }
 
   private now(): ReadState<Data> {
-    const isLoaded = this.parts[0]?.content != null;
+    const isLoaded = this.parts[0]?.content != null || this.created !== null;
     const error = this.parts.find((part) => part.error !== null)?.error ?? null;
     const last = this.parts.findLast((part) => part.content !== null);
     const hasMore = last === this.parts.at(-1) && last?.content?.more === true;
+
+    if (!isLoaded && error === null) {
+      return NOTHING;
+    }
 
     return {
       data: isLoaded ? kept(this.current.data, this.data(hasMore)) : undefined,
@@ -194,16 +234,42 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     };
   }
 
+  /** What to lay the effects on when the record itself is not on the server yet. */
+  private get created(): Content | null {
+    const { key } = this.read.described;
+
+    return key === undefined || this.client.real(this.read) !== null
+      ? null
+      : { root: new Reference(this.read.plan.type, this.read.args[key] as string), entries: new Map(), mark: null, topics: [], end: null, more: false };
+  }
+
   private data(hasMore: boolean): Data {
     const latest = new Map<string, number>();
     const records: { readonly record: Shown; readonly askedAt: number }[] = [];
 
-    for (const { content, askedAt } of this.parts) {
-      for (const record of content === null ? [] : shown(content, this.read.plan)) {
-        records.push({ record, askedAt });
-        latest.set(record.$key, Math.max(askedAt, latest.get(record.$key) ?? 0));
+    this.parts.forEach((part, index) => {
+      const content = part.content ?? (index === 0 ? this.created : null);
+
+      if (content === null) {
+        return;
       }
-    }
+
+      const { content: now, pending } = affected(content, this.client.applying(part.horizon), {
+        schema: this.client.schema,
+        name: this.read.name,
+        args: this.read.given,
+        plan: this.read.plan,
+        isList: this.read.isList,
+        isFirst: index === 0,
+        isLast: index === this.parts.length - 1 && !hasMore,
+        find: (type, key, names) => this.client.find(type, key, names),
+      });
+
+      for (const record of shown(now, this.read.plan, { pending, first: (type, key) => this.client.first(type, key) })) {
+        records.push({ record, askedAt: part.askedAt });
+        latest.set(record.$key, Math.max(part.askedAt, latest.get(record.$key) ?? 0));
+      }
+    });
 
     // while one of the parts is older, a record may stand in two of them
     const data = records.filter(({ record, askedAt }) => latest.get(record.$key) === askedAt).map(({ record }) => record);
@@ -233,7 +299,9 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     let askedAt = 0;
     this.client.ask({
       asked: () => {
-        if (this.listeners.size === 0 || !this.parts.includes(into?.part ?? part)) {
+        const args = this.client.real(this.read);
+
+        if (args === null || this.listeners.size === 0 || !this.parts.includes(into?.part ?? part)) {
           release(part, into);
 
           return null;
@@ -243,13 +311,13 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
         askedAt = this.client.tick();
         part.isAskedAgain = false;
 
-        return this.asked(part);
+        return this.asked(part, args);
       },
-      answered: (answer) => {
+      answered: (answer, horizon) => {
         part.isAsking = false;
 
         if (revision === part.revision) {
-          this.take(part, answer, askedAt, into);
+          this.take(part, answer, { askedAt, horizon }, into);
         } else {
           part.isAskedAgain = true;
         }
@@ -269,20 +337,20 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     });
   }
 
-  private asked({ after, until, size, content }: Part): AskedPortion {
+  private asked({ after, until, size, content }: Part, args: SentArguments): AskedPortion {
     // others may have put records inside of the bounds
-    const most = until === null || size === null ? size : Math.min(size * 2, this.client.largestPage);
+    const most = until === null || size === null ? size : Math.min(size * 2, this.client.schema.limits.page);
 
     return {
       name: this.read.name,
-      args: this.read.args,
+      args,
       select: this.read.plan.sent,
       ...(most === null ? {} : { page: { size: most, ...(after === null ? {} : { after }), ...(until === null ? {} : { until }) } }),
       mark: content?.mark ?? null,
     };
   }
 
-  private take(part: Part, answer: PortionAnswer, askedAt: number, into: Filling | null): void {
+  private take(part: Part, answer: PortionAnswer, moment: Moment, into: Filling | null): void {
     if (answer.kind === 'error') {
       this.refused(part, answer.error, into);
 
@@ -306,9 +374,9 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     }
 
     if (part.until !== null && content.more && content.end !== null) {
-      this.fill(into ?? new Filling(part), part, content, askedAt);
+      this.fill(into ?? new Filling(part), part, content, moment);
     } else {
-      this.put(part, content, askedAt);
+      this.put(part, content, moment);
 
       if (into !== null) {
         this.replace(into, part);
@@ -316,18 +384,19 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     }
   }
 
-  private put(part: Part, content: Content, askedAt: number): void {
+  private put(part: Part, content: Content, { askedAt, horizon }: Moment): void {
     part.content = content;
     part.askedAt = askedAt;
+    part.horizon = horizon;
     part.error = null;
     part.failures = 0;
     this.changed();
   }
 
   /** More records stand within the bounds now than one page holds: takes the rest, and until then shows what was there. */
-  private fill(filling: Filling, part: Part, content: Content, askedAt: number): void {
+  private fill(filling: Filling, part: Part, content: Content, moment: Moment): void {
     const got = new Part(part.after, content.end, part.size);
-    this.put(got, content, askedAt);
+    this.put(got, content, moment);
     filling.got.push(got);
     filling.part.isAsking = true;
     this.request(new Part(content.end, part.until, part.size), filling);

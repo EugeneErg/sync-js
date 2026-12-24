@@ -1,0 +1,195 @@
+{
+    "about": "A command may deal with several records: every one is guarded, and every new one gets its real id.",
+    "user": "anna",
+    "steps": [
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 1,
+                        "name": "splitBook",
+                        "args": {
+                            "id": "1",
+                            "first": "tmp_1111111111111111111111",
+                            "second": "tmp_2222222222222222222222"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "version": 1,
+                                "own": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "done",
+                        "ids": {
+                            "tmp_1111111111111111111111": "6",
+                            "tmp_2222222222222222222222": "7"
+                        },
+                        "result": null,
+                        "topics": [
+                            "book:1",
+                            "books"
+                        ]
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 2,
+                "splitBook": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 2,
+                        "name": "joinBooks",
+                        "args": {
+                            "ids": [
+                                "tmp_1111111111111111111111",
+                                "2",
+                                "tmp_2222222222222222222222",
+                                "2"
+                            ]
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "tmp_1111111111111111111111",
+                                "version": null,
+                                "own": [
+                                    1
+                                ]
+                            },
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "version": 1,
+                                "own": []
+                            },
+                            {
+                                "t": "book",
+                                "k": "tmp_2222222222222222222222",
+                                "version": null,
+                                "own": [
+                                    1
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 2,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:6",
+                            "book:2",
+                            "book:7"
+                        ]
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 2,
+                "joinBooks": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 3,
+                        "name": "moveReview",
+                        "args": {
+                            "id": "31",
+                            "to": "2"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "version": 1,
+                                "own": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 3,
+                        "status": "rejected",
+                        "error": {
+                            "code": "conflict",
+                            "detail": "'book' 2 has been changed or removed since you saw it."
+                        }
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 4,
+                        "name": "moveReview",
+                        "args": {
+                            "id": "31",
+                            "to": "2"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "2",
+                                "version": 3,
+                                "own": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 4,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:2"
+                        ]
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 2,
+                "moveReview": 1
+            }
+        }
+    ]
+}

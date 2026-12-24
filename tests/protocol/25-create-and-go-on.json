@@ -1,0 +1,247 @@
+{
+    "about": "A record is created under a temporary id, and the next commands of the same request know it by that id.",
+    "user": "anna",
+    "steps": [
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 1,
+                        "name": "createBook",
+                        "args": {
+                            "id": "tmp_1111111111111111111111",
+                            "title": "New",
+                            "author": "7"
+                        }
+                    },
+                    {
+                        "seq": 2,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "tmp_1111111111111111111111",
+                            "title": "Newer"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "tmp_1111111111111111111111",
+                                "version": null,
+                                "own": [
+                                    1
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "seq": 3,
+                        "name": "createReview",
+                        "args": {
+                            "id": "tmp_2222222222222222222222",
+                            "book": "tmp_1111111111111111111111",
+                            "text": "Good"
+                        }
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "done",
+                        "ids": {
+                            "tmp_1111111111111111111111": "6"
+                        },
+                        "result": null,
+                        "topics": [
+                            "books"
+                        ]
+                    },
+                    {
+                        "seq": 2,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:6"
+                        ]
+                    },
+                    {
+                        "seq": 3,
+                        "status": "done",
+                        "ids": {
+                            "tmp_2222222222222222222222": "35"
+                        },
+                        "result": null,
+                        "topics": [
+                            "book:6"
+                        ]
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 3,
+                "createBook": 1,
+                "renameBook": 1,
+                "createReview": 1
+            }
+        },
+        {
+            "request": {
+                "client": "phone_________________________",
+                "since": 0,
+                "waiting": [],
+                "reads": {
+                    "b": {
+                        "name": "$record",
+                        "args": {
+                            "type": "book",
+                            "key": "6"
+                        },
+                        "select": {
+                            "title": true,
+                            "author": {
+                                "select": {
+                                    "name": true
+                                }
+                            },
+                            "reviews": {
+                                "select": {
+                                    "text": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "done",
+                        "ids": {
+                            "tmp_1111111111111111111111": "6"
+                        },
+                        "result": null,
+                        "topics": [
+                            "books"
+                        ]
+                    },
+                    {
+                        "seq": 2,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:6"
+                        ]
+                    },
+                    {
+                        "seq": 3,
+                        "status": "done",
+                        "ids": {
+                            "tmp_2222222222222222222222": "35"
+                        },
+                        "result": null,
+                        "topics": [
+                            "book:6"
+                        ]
+                    }
+                ],
+                "reads": {
+                    "b": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "6",
+                                "v": {
+                                    "revision": 2,
+                                    "title": "Newer",
+                                    "author": {
+                                        "$": 1
+                                    },
+                                    "reviews": {
+                                        "items": [
+                                            {
+                                                "$": 2
+                                            }
+                                        ],
+                                        "end": "c35",
+                                        "more": false
+                                    }
+                                }
+                            },
+                            {
+                                "t": "author",
+                                "k": "7",
+                                "v": {
+                                    "name": "Herbert"
+                                }
+                            },
+                            {
+                                "t": "review",
+                                "k": "35",
+                                "v": {
+                                    "text": "Good"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": [
+                            "author:7"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 4,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "6",
+                            "title": "Newest"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "6",
+                                "version": null,
+                                "own": [
+                                    1,
+                                    2
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 4,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:6"
+                        ]
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 2,
+                "renameBook": 1
+            }
+        }
+    ]
+}

@@ -16,7 +16,7 @@ interface Story {
 const directory = new URL('./protocol/', import.meta.url);
 const json = (name: string): unknown => JSON.parse(readFileSync(new URL(name, directory), 'utf8'));
 const whole = json('whole.json') as Record<string, readonly Readonly<Record<string, FullAnswer>>[]>;
-const stories = readdirSync(directory).filter((name) => /^\d/.test(name));
+const stories = readdirSync(directory).filter((name) => name.replace('.json', '') in whole);
 
 // the PHP server has told what it would answer to each request anew: the client must come to the same by the differences
 describe('the stories of the protocol', () => {

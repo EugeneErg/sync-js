@@ -1,0 +1,152 @@
+{
+    "about": "A command which failed leaves nothing, even an outcome, and is sent again; the linked ones wait for it, the others go on.",
+    "user": "anna",
+    "steps": [
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 1,
+                        "name": "breakBook",
+                        "args": {
+                            "id": "1"
+                        }
+                    },
+                    {
+                        "seq": 2,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "1",
+                            "title": "Waits"
+                        }
+                    },
+                    {
+                        "seq": 3,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "2",
+                            "title": "Goes on"
+                        }
+                    },
+                    {
+                        "seq": 4,
+                        "name": "joinBooks",
+                        "args": {
+                            "ids": [
+                                "1",
+                                "3"
+                            ]
+                        }
+                    },
+                    {
+                        "seq": 5,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "3",
+                            "title": "Waits by the chain"
+                        }
+                    },
+                    {
+                        "seq": 6,
+                        "name": "countBooks"
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 3,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:2"
+                        ]
+                    },
+                    {
+                        "seq": 6,
+                        "status": "done",
+                        "ids": {},
+                        "result": 5,
+                        "topics": []
+                    }
+                ],
+                "failed": [
+                    {
+                        "seq": 1,
+                        "error": {
+                            "code": "internal",
+                            "detail": "The server failed to do this."
+                        }
+                    }
+                ]
+            },
+            "calls": {
+                "lookup book": 3,
+                "breakBook": 1,
+                "renameBook": 1,
+                "countBooks": 1
+            }
+        },
+        {
+            "request": {
+                "client": "phone_________________________",
+                "since": 0,
+                "waiting": [],
+                "reads": {
+                    "b": {
+                        "name": "$record",
+                        "args": {
+                            "type": "book",
+                            "key": "1"
+                        },
+                        "select": {
+                            "title": true
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 3,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:2"
+                        ]
+                    },
+                    {
+                        "seq": 6,
+                        "status": "done",
+                        "ids": {},
+                        "result": 5,
+                        "topics": []
+                    }
+                ],
+                "reads": {
+                    "b": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 1,
+                                    "title": "Dune"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": []
+                    }
+                }
+            }
+        }
+    ]
+}

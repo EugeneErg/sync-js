@@ -48,7 +48,7 @@ describe('a selection', () => {
 
 describe('the view', () => {
   it('has the key, the version and what was chosen', () => {
-    expect(view('03-hidden-field', 'book', { cost: true }, 1)).toEqual([{ $key: '3', id: 3, revision: 4, cost: '2.00' }]);
+    expect(view('03-hidden-field', 'book', { cost: true }, 1)).toEqual([{ $key: '3', $pending: false, id: 3, revision: 4, cost: '2.00' }]);
   });
 
   it('leaves a hidden field without a value', () => {
@@ -64,8 +64,8 @@ describe('the view', () => {
     const entries = new Map([...before.entries].filter(([id]) => id !== 'author 9'));
 
     expect(shown({ ...before, entries }, planned(schema, 'book', { editions: { year: true }, author: { name: true } }))).toEqual([
-      { $key: '1', id: 1, revision: 1, editions: [{ $key: 'a-1', id: 'a-1', year: 1965 }], author: null },
-      { $key: '2', id: 2, revision: 1, editions: undefined, author: undefined },
+      { $key: '1', $pending: false, id: 1, revision: 1, editions: [{ $key: 'a-1', $pending: false, id: 'a-1', year: 1965 }], author: null },
+      { $key: '2', $pending: false, id: 2, revision: 1, editions: undefined, author: undefined },
     ]);
   });
 
@@ -88,14 +88,14 @@ describe('the view', () => {
   it('cuts a circle of a chain', () => {
     const content = applied(null, { kind: 'full', root: { $: 0 }, refs: [{ t: 'comment', k: '1', v: { parent: { $: 1 } } }, { t: 'comment', k: '2', v: { parent: { $: 0 } } }], mark: null, topics: [] });
 
-    expect(shown(content, planned(schema, 'comment', { parent: repeat({ total: 9 }) }))).toEqual([{ $key: '1', id: 1, parent: { $key: '2', id: 2, parent: { $key: '1', id: 1, parent: undefined } } }]);
+    expect(shown(content, planned(schema, 'comment', { parent: repeat({ total: 9 }) }))).toEqual([{ $key: '1', $pending: false, id: 1, parent: { $key: '2', $pending: false, id: 2, parent: { $key: '1', $pending: false, id: 1, parent: undefined } } }]);
   });
 
   it('tells a cut chain from the root', () => {
     const cut = view('18-chain', 'comment', { 'parent~2': { text: true, parent: repeat({ total: 1 }) } });
     const root = view('18-chain', 'comment', { text: true, parent: repeat({ total: 9 }) }, 2);
 
-    expect(cut).toEqual([{ $key: '6', id: 6, 'parent~2': { $key: '5', id: 5, text: 're: re: first', parent: { $key: '3', id: 3, text: 're: first', parent: undefined } } }]);
+    expect(cut).toEqual([{ $key: '6', $pending: false, id: 6, 'parent~2': { $key: '5', $pending: false, id: 5, text: 're: re: first', parent: { $key: '3', $pending: false, id: 3, text: 're: first', parent: undefined } } }]);
     expect(root).toHaveProperty('0.parent.parent.parent.parent', null);
   });
 

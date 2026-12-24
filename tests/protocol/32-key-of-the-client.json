@@ -1,0 +1,106 @@
+{
+    "about": "A client which makes real keys itself needs no temporary ids.",
+    "user": "anna",
+    "steps": [
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 1,
+                        "name": "createEdition",
+                        "args": {
+                            "id": "5-new",
+                            "book": "5",
+                            "year": 2026
+                        }
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:5"
+                        ]
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "createEdition": 1
+            }
+        },
+        {
+            "request": {
+                "client": "phone_________________________",
+                "since": 0,
+                "waiting": [],
+                "reads": {
+                    "b": {
+                        "name": "$record",
+                        "args": {
+                            "type": "book",
+                            "key": "5"
+                        },
+                        "select": {
+                            "editions": {
+                                "select": {
+                                    "year": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:5"
+                        ]
+                    }
+                ],
+                "reads": {
+                    "b": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "5",
+                                "v": {
+                                    "revision": 1,
+                                    "editions": [
+                                        {
+                                            "$": 1
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "t": "edition",
+                                "k": "5-new",
+                                "v": {
+                                    "year": 2026
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": []
+                    }
+                }
+            }
+        }
+    ]
+}

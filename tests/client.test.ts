@@ -11,7 +11,7 @@ let isVisible: boolean;
 let told: { visible: () => void; online: () => void } | null;
 let sync: Client<Shop>;
 
-const client = (options: Partial<ClientOptions> = {}): Client<Shop> =>
+const client = (options: Partial<ClientOptions<Shop>> = {}): Client<Shop> =>
   createClient<Shop>({
     schema,
     fetch: server.fetch,
@@ -67,7 +67,7 @@ describe('a read', () => {
     await pass();
 
     expect(states.map(({ status }) => status)).toEqual(['loading', 'ready']);
-    expect(read.state).toEqual({ data: [{ $key: '1', id: 1, revision: 1, title: 'Book 1' }, { $key: '2', id: 2, revision: 1, title: 'Book 2' }], status: 'ready', stale: false, error: null, hasMore: true });
+    expect(read.state).toEqual({ data: [{ $key: '1', $pending: false, id: 1, revision: 1, title: 'Book 1' }, { $key: '2', $pending: false, id: 2, revision: 1, title: 'Book 2' }], status: 'ready', stale: false, error: null, hasMore: true });
     expect(hasMore(read.state.data ?? [])).toBe(true);
     expect(server.requests[0]?.reads).toEqual({ p0: { name: 'books', args: {}, select: { title: true }, page: { size: 2 }, mark: null } });
     expect(server.requests[0]?.headers.get('Sync-Protocol')).toBe('1');
@@ -80,7 +80,7 @@ describe('a read', () => {
     await pass();
 
     expect(server.requests[0]?.reads.p0).toEqual({ name: 'book', args: { id: '1' }, select: { title: true }, mark: null });
-    expect(read.state.data).toEqual({ $key: '1', id: 1, revision: 1, title: 'Dune' });
+    expect(read.state.data).toEqual({ $key: '1', $pending: false, id: 1, revision: 1, title: 'Dune' });
     read.more();
     await pass();
     expect(server.requests).toHaveLength(1);

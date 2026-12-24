@@ -1,10 +1,10 @@
 # sync-js
 
-The client of [sync](https://github.com/EugeneErg/sync): the front chooses the data, and gets only what has changed. For any framework or none; no dependencies.
+The client of [sync](https://github.com/EugeneErg/sync): the front chooses the data, gets only what has changed, and loses no action made without a connection. For any framework or none; no dependencies.
 
 It speaks [the sync standard](https://eugeneerg.github.io/docs/standards/sync/), so the server may be any one that does.
 
-> **It only reads so far.** Being made: commands with an instant effect and a queue that survives without a connection, storage on the device, more of a nested list. Not on npm yet, and nothing is stable before 1.0.
+> Being made: storage on the device, more of a nested list, types made from the schema. **The queue lives in memory so far:** a page that was closed forgets the commands not sent yet. Not on npm yet, and nothing is stable before 1.0.
 
 ## Reading
 
@@ -66,6 +66,64 @@ sync.read('comments', {}, {
 
 A chain to the root is the same: `parent: repeat({ total: 20 })`. Where it was cut there is `undefined`, and `null` is its end. In data that go in a circle a record is shown inside of itself once, and without what is under it.
 
+## Commands
+
+```ts
+const sync = createClient<Shop>({
+  schema,
+  effects: {                                               // what the screen shows before the server has answered
+    createBook: (draft, { id, title }) => {
+      draft.create('book', id, { title });
+      draft.read('books', ({ genre }) => genre === undefined).append(id);
+    },
+    renameBook: (draft, { id, title }) => draft.update('book', id, { title }),
+  },
+});
+
+const id = sync.newId('book');
+const { done } = sync.run('createBook', { id, title: 'Dune' });
+sync.run('renameBook', { id, title: 'Dune Messiah' });     // the server has not made it yet, and need not have
+```
+
+- **Commands given at one moment go in one request.** What the user sees at once is what the effects say; when the server has answered, its data take the place of that, at one moment and without a blink.
+- **A command is done once**, however many times it was sent. When an answer was lost, the client first asks what has become of the command.
+- **A new record has a temporary id**, and it may be used everywhere at once, even after the server has given the real one. `$key` stays the same, so the row of a list is not made anew. Where the project lets the client make the keys, `newId()` gives a real one.
+- **A command waits only for those over the same records.** One that has failed does not hold back the others.
+- **If somebody else has changed the record** since the user saw it, the server refuses with `conflict`. The versions are sent by themselves.
+- **What breaks the rules of the schema is refused at once**, without a request: `invalid_args`.
+- `$pending` of a record tells whether it holds something the server has not confirmed.
+
+`done` gives the result, or throws `Rejected` with `code`, `message` and `violations`. It need not be waited for: everything is in the queue too.
+
+### Effects
+
+An effect is laid over the data of every read, each time anew, so when the command is refused there is nothing to undo. It is not needed: without one the screen changes when the server has answered.
+
+| | |
+|---|---|
+| `create(type, id, fields)` | a new record. A link is given by its key. A field not given is `null` or an empty list, if it may be |
+| `update(type, id, fields)` | the fields, or a function of what they were |
+| `remove(type, id)` | the record goes from everywhere |
+| `read(name, matches?)` | the list of a read: `prepend(id)`, `append(id)`, `remove(id)` |
+| `list(type, id, field, matches?)` | the same for a link to many |
+
+`matches` chooses by the arguments. A list with arguments must be chosen: only the project knows whether a new book is of that genre. What is appended to a list of which not all is here is not shown; it will come with its page.
+
+### The queue
+
+```ts
+sync.queue.subscribe(({ waiting, rejected, stopped }) => { /* … */ });
+```
+
+| | |
+|---|---|
+| `waiting` | the commands not done yet: `seq`, `name`, `args`, `isSent`, `attempts`, `error` of the last attempt |
+| `rejected` | the refused ones with the `reason`, until `dismiss(seq)` |
+| `stopped` | why nothing is sent at all: the user has to sign in, or the client is too old. `resume()` goes on |
+| `cancel(seq)` | takes back a command that was never sent, and those that need the record it creates |
+
+`sync.close()` throws `PendingCommands` while something waits; `close({ pending: 'discard' })` does not ask.
+
 ## In React
 
 `subscribe` and `state` are what `useSyncExternalStore` wants:
@@ -95,6 +153,11 @@ interface Shop {
   };
   reads: {
     books: { returns: 'book'; list: true; args: { genre?: string } };
+  };
+  commands: {
+    createBook: { args: { id: string; title: string } };
+    renameBook: { args: { id: number | string; title: string } };    // a string: the id may be temporary
+    countBooks: { result: number };
   };
 }
 ```

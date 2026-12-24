@@ -1,0 +1,281 @@
+{
+    "about": "A command over a record changed by somebody else since the user saw it is a conflict; his own commands are not strangers, but a stranger between them is.",
+    "user": "anna",
+    "steps": [
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 1,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "1",
+                            "title": "By phone"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "version": 1,
+                                "own": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:1"
+                        ]
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 2,
+                "renameBook": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "laptop________________________",
+                "commands": [
+                    {
+                        "seq": 1,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "1",
+                            "title": "By laptop"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "version": 1,
+                                "own": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "rejected",
+                        "error": {
+                            "code": "conflict",
+                            "detail": "'book' 1 has been changed or removed since you saw it."
+                        }
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 2,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "1",
+                            "title": "By phone again"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "version": 1,
+                                "own": [
+                                    1
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 2,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:1"
+                        ]
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 2,
+                "renameBook": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "laptop________________________",
+                "commands": [
+                    {
+                        "seq": 2,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "1",
+                            "title": "By laptop, seen"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "version": 3,
+                                "own": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 2,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:1"
+                        ]
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 2,
+                "renameBook": 1
+            }
+        },
+        {
+            "commands": {
+                "client": "phone_________________________",
+                "commands": [
+                    {
+                        "seq": 3,
+                        "name": "renameBook",
+                        "args": {
+                            "id": "1",
+                            "title": "By phone, the third"
+                        },
+                        "seen": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "version": 1,
+                                "own": [
+                                    1,
+                                    2
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 3,
+                        "status": "rejected",
+                        "error": {
+                            "code": "conflict",
+                            "detail": "'book' 1 has been changed or removed since you saw it."
+                        }
+                    }
+                ],
+                "failed": []
+            },
+            "calls": {
+                "lookup book": 1
+            }
+        },
+        {
+            "request": {
+                "client": "phone_________________________",
+                "since": 0,
+                "waiting": [],
+                "reads": {
+                    "b": {
+                        "name": "$record",
+                        "args": {
+                            "type": "book",
+                            "key": "1"
+                        },
+                        "select": {
+                            "title": true
+                        }
+                    }
+                }
+            },
+            "response": {
+                "outcomes": [
+                    {
+                        "seq": 1,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:1"
+                        ]
+                    },
+                    {
+                        "seq": 2,
+                        "status": "done",
+                        "ids": {},
+                        "result": null,
+                        "topics": [
+                            "book:1"
+                        ]
+                    },
+                    {
+                        "seq": 3,
+                        "status": "rejected",
+                        "error": {
+                            "code": "conflict",
+                            "detail": "'book' 1 has been changed or removed since you saw it."
+                        }
+                    }
+                ],
+                "reads": {
+                    "b": {
+                        "kind": "full",
+                        "root": {
+                            "$": 0
+                        },
+                        "refs": [
+                            {
+                                "t": "book",
+                                "k": "1",
+                                "v": {
+                                    "revision": 4,
+                                    "title": "By laptop, seen"
+                                }
+                            }
+                        ],
+                        "mark": "@m1",
+                        "topics": []
+                    }
+                }
+            }
+        }
+    ]
+}
