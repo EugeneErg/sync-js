@@ -47,10 +47,13 @@ export interface ReadShape {
 type Any = Readonly<Record<string, never>>;
 type Types<S> = S extends { readonly types: infer T } ? T : never;
 type TypeOf<S, T> = T extends keyof Types<S> ? Types<S>[T] : never;
-type Part<Of, Name extends string> = Of extends Readonly<Record<Name, infer P>> ? P : Any;
-type Fields<S, T> = Part<TypeOf<S, T>, 'fields'>;
-type One<S, T> = Part<TypeOf<S, T>, 'one'>;
-type Manies<S, T> = Part<TypeOf<S, T>, 'many'>;
+/** No names at all: `keyof` of it is never, and of {@link Any} every string. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- exactly this is meant
+type Nothing = {};
+type Part<Of, Name extends string, Absent = Any> = Of extends Readonly<Record<Name, infer P>> ? P : Absent;
+type Fields<S, T> = Part<TypeOf<S, T>, 'fields', Nothing>;
+type One<S, T> = Part<TypeOf<S, T>, 'one', Nothing>;
+type Manies<S, T> = Part<TypeOf<S, T>, 'many', Nothing>;
 type Version<S, T> = TypeOf<S, T> extends { readonly version: infer V } ? V : unknown;
 
 /** "reviews~2" is "reviews" asked for once more. */

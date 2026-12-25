@@ -3,7 +3,7 @@
 The client of [sync](https://github.com/EugeneErg/sync): the front chooses the data, gets only what has changed, and loses no action made without a connection. For any framework or none; no dependencies.
 
 ```sh
-npm install https://github.com/EugeneErg/sync-js/releases/download/v0.4.2/sync.tgz
+npm install https://github.com/EugeneErg/sync-js/releases/download/v0.4.3/sync.tgz
 ```
 
 It is not on npm yet, so this is the address of a release. The package has its name, `@eugene-erg/sync`, all the same. For the next version give its address.
