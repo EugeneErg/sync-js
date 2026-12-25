@@ -16,6 +16,38 @@ jobs:
     with:
       tag-prefix: v
 
+  # The package as a file of the release: it can be installed by its address, without npm.
+  archive:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(git tag --points-at HEAD 'v*' | sort -V | tail -1)
+
+          if [ -z "$tag" ]; then
+            echo '::notice::Nothing was released.'
+            exit
+          fi
+
+          npm ci
+          npm version "${tag#v}" --no-git-tag-version --allow-same-version
+          npm pack
+          mv eugene-erg-sync-*.tgz sync.tgz
+          gh release upload "$tag" sync.tgz
+
   # Without a token: npm trusts this file of this repository (https://docs.npmjs.com/trusted-publishers).
   # The first version is published by hand, there is nothing to trust before it.
   publish:
