@@ -1,3 +1,4 @@
+export type { Channel, Connection, Listener } from './channel.js';
 export { Client, type ClientOptions, createClient, PendingCommands, type ReadOptions } from './client.js';
 export type { DraftList } from './effects.js';
 export { indexedDb, type IndexedDbOptions } from './indexed-db.js';

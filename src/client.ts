@@ -1,3 +1,4 @@
+import { type Channel, Listening } from './channel.js';
 import { Connection } from './connection.js';
 import type { Entry } from './content.js';
 import { entryId } from './content.js';
@@ -18,6 +19,7 @@ import type { Choices, CommandArguments, MaybeNone, CommandName, CommandResult, 
 
 const DEFAULT_LIMIT = 50;
 const FRESH = 60_000; // ms, while there are no signals
+const HEARING = 300_000; // ms, while they come: one of them may be lost
 const SCATTER = 5000; // ms: after a failure of the server not all come at one moment
 
 export interface ClientOptions<S = Shape> {
@@ -31,6 +33,8 @@ export interface ClientOptions<S = Shape> {
   readonly effects?: Effects<S>;
   /** Where the commands and the data are kept. When it is not said, only until the page is closed. */
   readonly storage?: Storage;
+  /** By what the server tells that something has changed. Without it the client asks every minute. */
+  readonly channel?: Channel;
   readonly fetch?: typeof fetch;
   readonly surroundings?: Surroundings;
 }
@@ -64,6 +68,7 @@ export class Client<S extends object = Shape> {
   private met: WeakRef<OpenRead>[] = [];
   private readonly surroundings: Surroundings;
   private readonly reading: Reading;
+  private readonly listening: Listening | null;
   private requests = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private unwatch: (() => void) | null = null;
@@ -71,7 +76,7 @@ export class Client<S extends object = Shape> {
   private isAnswering = false;
   private stale: Stale[] = [];
 
-  constructor({ schema, url = '/sync', headers = () => ({}), effects = {}, fetch: send = (...given) => fetch(...given), storage = memory(), surroundings = browser() }: ClientOptions<S>) {
+  constructor({ schema, url = '/sync', headers = () => ({}), effects = {}, fetch: send = (...given) => fetch(...given), storage = memory(), channel, surroundings = browser() }: ClientOptions<S>) {
     const connection = new Connection(url, send, headers);
     this.schema = schema;
     this.surroundings = surroundings;
@@ -113,6 +118,16 @@ export class Client<S extends object = Shape> {
       },
       holds: (seq) => this.exchange.holds(seq) && this.known.every(({ horizon }) => horizon.has(seq)),
     }, this.opened);
+    this.listening = channel === undefined ? null : new Listening(channel, {
+      all: () => [...this.open].filter(({ isFollowing }) => isFollowing),
+      tick: () => this.requests,
+      isVisible: () => surroundings.isVisible(),
+      turned: () => {
+        if (this.open.size > 0) {
+          this.wait(this.pause);
+        }
+      },
+    });
     this.reading = {
       schema,
       ask: (asking) => { this.exchange.ask(asking); },
@@ -227,6 +242,7 @@ export class Client<S extends object = Shape> {
     }
 
     this.stop();
+    this.listening?.close();
     this.exchange.close();
     await this.commands.close(data === 'forget');
     storage.close();
@@ -244,6 +260,7 @@ export class Client<S extends object = Shape> {
 
   private publish(): void {
     this.open.forEach((read) => { read.publish(); }); // all the parts of an answer are shown at one moment
+    this.listening?.look();
   }
 
   private refresh({ seqs, topics, records }: Stale): void {
@@ -274,13 +291,19 @@ export class Client<S extends object = Shape> {
       visible: () => { this.wait(0); },
       online: () => { this.wait(Math.random() * SCATTER); },
     });
-    this.wait(FRESH);
+    this.wait(this.pause);
+    this.listening?.open();
   }
 
   private stop(): void {
+    this.listening?.leave();
     clearTimeout(this.timer);
     this.unwatch?.();
     this.unwatch = null;
+  }
+
+  private get pause(): number {
+    return this.listening?.isConnected === true ? HEARING : FRESH;
   }
 
   private wait(ms: number): void {
@@ -296,7 +319,7 @@ export class Client<S extends object = Shape> {
         this.commands.wake();
       }
 
-      this.wait(FRESH);
+      this.wait(this.pause);
     }, ms);
   }
 }
