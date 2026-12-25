@@ -108,3 +108,28 @@ it('gives the type of the data by the read', () => {
   expectTypeOf<undefined>().not.toExtend<DataOf<typeof book>>();
   expectTypeOf<DataOf<number>>().toBeNever();
 });
+
+it('knows a type without links', () => {
+  interface Tasks {
+    types: { task: { key: { readonly id: number }; fields: { readonly title: string; readonly isDone: boolean } } };
+    reads: { tasks: { returns: 'task'; list: true } };
+    commands: { finishTask: { args: { readonly id: number | string } } };
+  }
+
+  const tasks = createClient<Tasks>({
+    schema,
+    effects: {
+      finishTask: (draft, { id }) => {
+        draft.create('task', id, { title: 'Write', isDone: true });
+        draft.update('task', id, ({ isDone }) => ({ isDone: isDone !== true }));
+        // @ts-expect-error there is no such field
+        draft.update('task', id, { titel: 'Write' });
+        // @ts-expect-error it has no lists
+        draft.list('task', id, 'title');
+      },
+    },
+  });
+
+  // @ts-expect-error there is no such link
+  expect(() => tasks.read('tasks', {}, { author: { name: true } }));
+});
