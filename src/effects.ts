@@ -46,6 +46,8 @@ export interface Ground {
   readonly isList: boolean;
   readonly isFirst: boolean;
   readonly isLast: boolean;
+  /** When it is the page of a list inside of a record: the name of that list. */
+  readonly inside: string | null;
   /** A record of another read that has all these fields. */
   find(type: string, key: string, names: readonly string[]): Entry | null;
 }
@@ -174,7 +176,7 @@ class Drafted implements Draft {
       const now = this.entries.get(owner) as Entry;
       const old = now.fields.get(name) as readonly Value[] | Paged;
       this.put({ ...now, fields: new Map(now.fields).set(name, isList(old) ? change(old) : { ...old, items: change(old.items) }) });
-    }, true, isWhole);
+    }, name !== this.ground.inside || this.ground.isFirst, name === this.ground.inside ? this.ground.isLast : isWhole);
   }
 
   private changing(type: string, change: (how: (items: readonly Value[]) => readonly Value[]) => void, isFirst: boolean, isLast: boolean): DraftList {
@@ -207,7 +209,7 @@ class Drafted implements Draft {
   }
 
   private namesOf(type: string): readonly string[] {
-    return [...(this.names.get(type) ?? [])];
+    return [...(this.names.get(type) ?? [])].filter((name) => name !== this.ground.inside); // only the owner has that
   }
 
   private field(type: string, name: string): SchemaField {

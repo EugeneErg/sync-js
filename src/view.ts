@@ -10,12 +10,21 @@ export interface Marks {
   readonly pending: ReadonlySet<string>;
   /** The key by which the screen has known the record from the beginning. */
   first(type: string, key: string): string;
+  /** A list inside of a record that has its own pages by now; null: it has none. */
+  inside(plan: Plan, owner: Entry, name: string): InnerList | null;
 }
 
-export const UNMARKED: Marks = { pending: new Set(), first: (_, key) => key };
+export interface InnerList {
+  /** undefined until something of it has come */
+  readonly items: readonly Shown[] | undefined;
+}
+
+export const UNMARKED: Marks = { pending: new Set(), first: (_, key) => key, inside: () => null };
 
 interface Bounds {
   readonly more: boolean;
+  /** Asks for the next page; undefined: there is nobody to ask. */
+  readonly grow: (() => void) | undefined;
 }
 
 const bounds = new WeakMap<readonly unknown[], Bounds>();
@@ -25,9 +34,17 @@ export function hasMore(list: readonly unknown[]): boolean {
   return bounds.get(list)?.more ?? false;
 }
 
+/** Asks for the next page of a list, if there is one. */
+export function grow(list: readonly unknown[]): void {
+  bounds.get(list)?.grow?.();
+}
+
+/** Asks for the next page of a list inside of a record. */
+export type Grow = (plan: Plan, owner: Entry, name: string) => void;
+
 /** The records at the root of a portion, in their order. */
-export function shown(content: Content, plan: Plan, marks: Marks = UNMARKED): readonly Shown[] {
-  const viewer = new Viewer(content.entries, marks);
+export function shown(content: Content, plan: Plan, marks: Marks = UNMARKED, grow?: Grow): readonly Shown[] {
+  const viewer = new Viewer(content.entries, marks, grow);
 
   return (Array.isArray(content.root) ? (content.root as readonly Value[]) : [content.root])
     .map((one) => viewer.link(one, plan))
@@ -43,6 +60,7 @@ class Viewer {
   constructor(
     private readonly entries: ReadonlyMap<string, Entry>,
     private readonly marks: Marks,
+    private readonly grow: Grow | undefined,
   ) {}
 
   /** null: there is no such record for this user; undefined: the chain has been cut, and there is more. */
@@ -86,7 +104,7 @@ class Viewer {
       } else if (entry.hidden.has(name)) {
         record[name] = undefined;
       } else if (isMany) {
-        record[name] = this.list(value, inner ?? plan, inner === null ? inside : new Set());
+        record[name] = this.list(value, inner ?? plan, inner === null ? inside : new Set(), this.marks.inside(plan, entry, name), () => { this.grow?.(plan, entry, name); });
       } else {
         record[name] = this.link(value, inner ?? plan, inner === null ? inside : new Set());
       }
@@ -104,19 +122,24 @@ class Viewer {
     return shown;
   }
 
-  private list(value: Value | undefined, plan: Plan, around: ReadonlySet<string>): readonly Shown[] {
+  private list(value: Value | undefined, plan: Plan, around: ReadonlySet<string>, own: InnerList | null, grow: () => void): readonly Shown[] {
+    if (own?.items !== undefined) {
+      return own.items;
+    }
+
     const page = Array.isArray(value) ? { items: value as readonly Value[], more: false } : (value as { items: readonly Value[]; more: boolean });
 
     return listed(
       page.items.map((one) => this.link(one, plan, around)).filter((one) => one !== null && one !== undefined),
-      page.more,
+      page.more && own === null, // the next page is on its way
+      grow,
     );
   }
 }
 
-export function listed<T>(items: readonly T[], more: boolean): readonly T[] {
+export function listed<T>(items: readonly T[], more: boolean, grow?: () => void): readonly T[] {
   const list = Object.freeze([...items]);
-  bounds.set(list, { more });
+  bounds.set(list, { more, grow });
 
   return list;
 }
@@ -153,7 +176,7 @@ function keptList(before: readonly unknown[], now: readonly unknown[]): readonly
 
   return result.length === before.length && hasMore(before) === hasMore(now) && result.every((one, index) => Object.is(one, before[index]))
     ? before
-    : listed(result, hasMore(now));
+    : listed(result, hasMore(now), () => { grow(now); });
 }
 
 /** A record is looked for by its key, wherever in the list it stood; anything else by its place. */
