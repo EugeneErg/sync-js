@@ -3,14 +3,14 @@
 The client of [sync](https://github.com/EugeneErg/sync): the front chooses the data, gets only what has changed, and loses no action made without a connection. For any framework or none; no dependencies.
 
 ```sh
-npm install https://github.com/EugeneErg/sync-js/releases/download/v0.5.0/sync.tgz
+npm install https://github.com/EugeneErg/sync-js/releases/download/v0.6.0/sync.tgz
 ```
 
 It is not on npm yet, so this is the address of a release. The package has its name, `@eugene-erg/sync`, all the same. For the next version give its address.
 
 It speaks [the sync standard](https://eugeneerg.github.io/docs/standards/sync/), so the server may be any one that does.
 
-> Being made: signals, files. Nothing is stable before 1.0.
+> Being made: files. Nothing is stable before 1.0.
 
 ## Reading
 
@@ -43,7 +43,7 @@ stop();
 - **Nothing is asked for until somebody subscribes**, and nothing is refreshed after the last one has gone.
 - **What is asked for at one moment goes in one request**, and is shown at one moment.
 - **A record that has not changed is the same object** as before, so a screen draws again only what has. All of them are frozen.
-- **It is refreshed** once a minute while the page is visible, when it becomes visible again, and when the connection is back. `{ follow: false }` turns this off, for a search.
+- **It is refreshed** by [signals](#signals), if there are any, and without them once a minute while the page is visible, when it becomes visible again, and when the connection is back. `{ follow: false }` turns this off, for a search.
 
 | State | |
 |---|---|
@@ -140,6 +140,41 @@ sync.queue.subscribe(({ waiting, rejected, stopped }) => { /* … */ });
 | `rejected` | the refused ones with the `reason`, until `dismiss(id)` |
 | `stopped` | why nothing is sent at all: the user has to sign in, or the client is too old. `resume()` goes on |
 | `cancel(id)` | takes back a command that was never sent, and those that need the record it creates. Gives `false` when it is too late |
+
+## Signals
+
+The server tells that something has changed, and the client reads it again at once.
+
+```ts
+import { Centrifuge } from 'centrifuge';                   // npm install centrifuge
+import { centrifugo } from '@eugene-erg/sync/centrifugo';
+
+const sync = createClient<Shop>({
+  schema,
+  channel: centrifugo(() => new Centrifuge('wss://shop.example/connection/websocket')),
+});
+```
+
+- **A signal has no data**, only "read again". So one that is lost, or one too many, breaks nothing, and the rights are checked by reading, as always.
+- **It listens to what is on the screen**, and to nothing else. When nobody looks, the connection is closed after half a minute.
+- **What came while an answer was on the way** is read once more. Many signals together are one reading.
+- **It still asks by time**, every five minutes, and every minute while there is no connection.
+
+**Another way to deliver them** is an object with the interface `Channel`: it opens a connection, is told which topics to listen to, and says `changed(topics)`, `connected()` and `disconnected()`. The client does not know what is behind it: Mercure, a push of a telephone, a test.
+
+**Centrifugo** needs a namespace that lets everybody listen: the name of a topic is a hash with a secret, so whoever does not read the data does not know it either.
+
+```json
+{
+  "client": { "allow_anonymous_connect_without_token": true, "allowed_origins": ["https://shop.example"], "channel_limit": 1000 },
+  "channel": { "namespaces": [{
+    "name": "sync", "allow_subscribe_for_client": true, "allow_subscribe_for_anonymous": true,
+    "history_size": 10, "history_ttl": "300s", "force_recovery": true
+  }] }
+}
+```
+
+With the history nothing is read again after a short break, if nothing has changed. A page may have more topics than `channel_limit` lets, 128 by itself: the rest are read by time, and the console tells of it.
 
 ## On the device
 

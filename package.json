@@ -21,6 +21,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./centrifugo": {
+      "types": "./dist/centrifugo.d.ts",
+      "default": "./dist/centrifugo.js"
     }
   },
   "bin": {
