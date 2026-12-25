@@ -66,7 +66,7 @@ describe.each<[string, () => Storage]>([
   it('does the work alone', async () => {
     const work = vi.fn(() => Promise.resolve());
 
-    expect(await (await opened(make())).alone(work)).toBe(true);
+    expect(await (await opened(make())).alone(work, 'commands')).toBe(true);
     expect(work).toHaveBeenCalledOnce();
   });
 });
@@ -75,13 +75,13 @@ it('the memory lets one work at a time', async () => {
   const storage = memory();
   const [one, two] = [await opened(storage), await opened(storage)];
   let end = (): void => undefined;
-  const working = one.alone(() => new Promise((done) => { end = done; }));
-  expect(await two.alone(() => Promise.resolve())).toBe(false);
+  const working = one.alone(() => new Promise((done) => { end = done; }), 'commands');
+  expect(await two.alone(() => Promise.resolve(), 'commands')).toBe(false);
   end();
   expect(await working).toBe(true);
-  await expect(two.alone(() => Promise.reject(new Error('no')))).rejects.toThrow('no');
+  await expect(two.alone(() => Promise.reject(new Error('no')), 'commands')).rejects.toThrow('no');
 
-  expect(await one.alone(() => Promise.resolve())).toBe(true);
+  expect(await one.alone(() => Promise.resolve(), 'commands')).toBe(true);
 });
 
 describe('the storage of a browser', () => {
@@ -120,17 +120,17 @@ describe('the storage of a browser', () => {
     const [one, two] = [await opened(storage), await opened(storage)];
     const inner = vi.fn(() => Promise.resolve());
     let isInner = true;
-    await one.alone(async () => { isInner = await two.alone(inner); });
+    await one.alone(async () => { isInner = await two.alone(inner, 'commands'); }, 'commands');
 
     expect([isInner, inner.mock.calls.length]).toEqual([false, 0]);
-    expect(await two.alone(inner)).toBe(true);
+    expect(await two.alone(inner, 'commands')).toBe(true);
   });
 
   it.each([[undefined], [{}]])('works where there are no locks: %j', async (navigator) => {
     vi.stubGlobal('navigator', navigator);
     const work = vi.fn(() => Promise.resolve());
 
-    expect(await (await opened(indexedDb({ account: ++number }))).alone(work)).toBe(true);
+    expect(await (await opened(indexedDb({ account: ++number }))).alone(work, 'commands')).toBe(true);
     expect(work).toHaveBeenCalledOnce();
   });
 
@@ -159,7 +159,7 @@ describe('the storage of a browser', () => {
     one.listen(() => undefined);
     one.tell(1);
 
-    expect(await one.alone(() => Promise.resolve())).toBe(true);
+    expect(await one.alone(() => Promise.resolve(), 'commands')).toBe(true);
   });
 
   it('tells of its failures', async () => {

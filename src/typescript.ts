@@ -83,16 +83,16 @@ class Written {
   }
 
   private command(command: NonNullable<Schema['commands']>[string]): string {
-    return plan([...this.args(command, '      '), ...(command.result === undefined ? [] : [{ name: 'result', type: this.type(command.result, '      ') }])], '    ');
+    return plan([...this.args(command, '      ', command.files), ...(command.result === undefined ? [] : [{ name: 'result', type: this.type(command.result, '      ') }])], '    ');
   }
 
-  private args({ args, keys = {} }: SchemaArguments, indent: string): Member[] {
+  private args({ args, keys = {} }: SchemaArguments, indent: string, files: readonly string[] = []): Member[] {
     const { properties = {}, required = [] } = (args ?? {}) as { readonly properties?: Rules; readonly required?: readonly string[] };
     const members = Object.entries(properties).map(([name, rules]) => ({
       name,
       type: keys[name] === undefined ? this.type(rules, `${indent}  `) : this.key(keys[name], rules),
       isOptional: !required.includes(name),
-      notes: notes(rules),
+      notes: [...notes(rules), ...(files.includes(name) ? ['A file: what `sync.file()` gives.'] : [])],
     }));
 
     return members.length === 0 ? [] : [{ name: 'args', type: object(members, indent) }];

@@ -3,6 +3,7 @@ import { type Connection, pause, RequestFailure } from './connection.js';
 import { entryId } from './content.js';
 import type { Applying, Effect } from './effects.js';
 import type { Horizon } from './horizon.js';
+import { fileNames, Files, LostFile, type Upload } from './files.js';
 import { type Ids, isTemporary, randomId, temporaryId, uuid } from './ids.js';
 import { Forgotten, Journal, type KeptCommand, type News, warn } from './journal.js';
 import { areLinked, type KeyArgument, keyArguments, type Role, touched } from './links.js';
@@ -15,6 +16,7 @@ const DEFAULT_PACK = 100;
 const DAY = 86_400_000;
 const REMEMBERED = 30; // days
 const ELSEWHERE = 1000; // ms: another window sends now
+const OF_THE_FILE: readonly number[] = [400, 409, 413, 415, 422]; // what is wrong is the file, and not the user or the address
 
 /** The command is not done and will not be: its effect is taken back. */
 export class Rejected extends Error {
@@ -48,6 +50,8 @@ export interface WaitingCommand {
   readonly attempts: number;
   /** Why it was not done the last time. */
   readonly error: { readonly code: string; readonly message: string } | null;
+  /** How much of its files is there. A command without files has none. */
+  readonly upload?: Upload;
 }
 
 export interface RejectedCommand {
@@ -103,6 +107,10 @@ class Command {
   error: { readonly code: string; readonly message: string } | null = null;
   outcome: Outcome | null = null;
   reason: Rejected | null = null;
+  /** The server has told that there is no file, though the command was sent. */
+  lacksFiles = false;
+  /** The names of its files. */
+  readonly files: readonly string[];
   readonly saved: Deferred<undefined> = new Deferred();
   readonly done: Deferred<Json> = new Deferred();
 
@@ -112,7 +120,9 @@ class Command {
     readonly args: Readonly<Record<string, unknown>>,
     readonly keys: readonly KeyArgument[],
     readonly described: SchemaCommand,
-  ) {}
+  ) {
+    this.files = fileNames(described.files, args);
+  }
 
   get seq(): number | null {
     return this.sent?.seq ?? null;
@@ -136,6 +146,7 @@ class Deferred<Result> {
 export class LiveQueue implements Queue {
   /** What this client knows of has come from the storage. */
   readonly loaded: Promise<void>;
+  readonly files: Files;
   private readonly journal: Journal;
   /** In the order they were given. */
   private commands: Command[] = [];
@@ -147,7 +158,15 @@ export class LiveQueue implements Queue {
   private current: QueueState = Object.freeze({ waiting: [], rejected: [], stopped: null });
   private readonly listeners = new Set<(state: QueueState) => void>();
   private timer: ReturnType<typeof setTimeout> | undefined;
+  /** When the timer goes off. */
+  private due = 0;
   private isSending = false;
+  private isBringing = false;
+  /** The files of the commands given before are on their way to the device. */
+  private saves: Promise<unknown> | null = null;
+  private fileFailures = 0;
+  /** No file goes before. */
+  private filesAt = 0;
   private failures = 0;
   private notBefore = 0;
   /** The last request has failed: before a command is marked as sent, it is asked whether there is a connection. */
@@ -162,10 +181,13 @@ export class LiveQueue implements Queue {
     private readonly effects: Readonly<Record<string, Effect | undefined>>,
     private readonly screen: Screen,
     private readonly opened: Promise<OpenStorage>,
+    files: string,
   ) {
+    this.files = new Files(opened, connection, files, () => { this.changed(); });
     this.remembered = (schema.limits.retentionDays ?? REMEMBERED) * DAY;
     this.journal = new Journal(opened, this.remembered, (news) => { this.merge(news); }, () => { this.halt('forgotten', 'The storage was cleared in another window.'); });
     this.loaded = this.journal.settled();
+    this.loaded.then(() => this.files.tidy(new Set(this.commands.flatMap(({ files: names }) => names)))).catch(warn);
   }
 
   get state(): QueueState {
@@ -250,6 +272,7 @@ export class LiveQueue implements Queue {
   /** There is a reason to think that the connection is back. */
   wake(): void {
     this.notBefore = 0;
+    this.filesAt = 0;
     this.commands.forEach((command) => { command.notBefore = 0; });
     this.wait(0);
   }
@@ -432,6 +455,15 @@ export class LiveQueue implements Queue {
     });
 
     try {
+      // a file takes long to be written, and the commands given after it must not go before
+      if (command.files.length > 0 || this.saves !== null) {
+        const saved = Promise.resolve(this.saves).then(() => this.files.saved(command.files));
+        const ended = saved.catch(() => undefined);
+        this.saves = ended;
+        void ended.then(() => { this.saves = this.saves === ended ? null : this.saves; });
+        await saved;
+      }
+
       const { seq, isReplaced } = await this.journal.add(make, () => replaced?.seq ?? null);
 
       if (replaced !== null) {
@@ -503,21 +535,29 @@ export class LiveQueue implements Queue {
 
   private wait(ms: number): void {
     clearTimeout(this.timer);
+    this.due = Date.now() + ms;
     this.timer = setTimeout(() => { void this.go(); }, ms);
   }
 
   private async go(): Promise<void> {
     this.timer = undefined;
 
-    if (this.isSending || this.stopped !== null) {
+    if (this.stopped !== null) {
       return;
     }
 
     const now = Date.now();
+    void this.bring(now);
+
+    if (this.isSending) {
+      return;
+    }
+
     const pack = now < this.notBefore ? [] : this.ready(now);
 
     if (pack.length === 0) {
-      const next = Math.max(this.notBefore, Math.min(...this.waiting.filter(({ seq }) => seq !== null).map(({ notBefore }) => notBefore)));
+      const files = this.isBringing || this.nextFile() === undefined ? Infinity : this.filesAt;
+      const next = Math.min(files, Math.max(this.notBefore, Math.min(...this.waiting.filter((command) => command.seq !== null && this.hasFiles(command)).map(({ notBefore }) => notBefore))));
 
       if (next < Infinity) {
         this.wait(next - now);
@@ -527,7 +567,7 @@ export class LiveQueue implements Queue {
     }
 
     this.isSending = true;
-    const isOurs = await (await this.opened).alone(() => this.deliver(pack)).catch(() => false);
+    const isOurs = await (await this.opened).alone(() => this.deliver(pack), 'commands').catch(() => false);
     this.isSending = false;
     this.changed();
     this.wait(isOurs ? 0 : ELSEWHERE);
@@ -580,7 +620,7 @@ export class LiveQueue implements Queue {
     for (const command of this.waiting.filter(({ seq }) => seq !== null)) {
       const own = touched(command.name, command.keys, this.ids);
 
-      if (command.notBefore > now || held.some((one) => areLinked(one, own))) {
+      if (command.notBefore > now || !this.hasFiles(command) || held.some((one) => areLinked(one, own))) {
         held.push(own);
       } else {
         ready.push(command);
@@ -628,6 +668,11 @@ export class LiveQueue implements Queue {
       if (error.code === 'unresolved_id' && !this.waiting.some((one) => isCreator(one, command))) {
         this.refuse(command, { code: 'dependency_failed', detail: error.detail });
       } else {
+        if (error.code === 'file_missing') {
+          command.lacksFiles = true;
+          command.files.forEach((name) => { this.files.missed(name); });
+        }
+
         command.error = { code: error.code, message: error.detail };
         command.notBefore = Date.now() + pause(command.attempts++);
       }
@@ -651,6 +696,7 @@ export class LiveQueue implements Queue {
   private finish(command: Command, outcome: Outcome & { readonly status: 'done' }): void {
     command.status = 'done';
     this.write(command, outcome);
+    this.release(command);
     command.done.finish(outcome.result);
   }
 
@@ -685,6 +731,68 @@ export class LiveQueue implements Queue {
   private remove(command: Command): void {
     this.commands = this.commands.filter((one) => one !== command);
     this.removed.add(command.id);
+    this.release(command);
+  }
+
+  /** The files of the command are needed no more, unless by another one. */
+  private release(command: Command): void {
+    const others = new Set(this.commands.flatMap((one) => (one === command || one.status === 'done' ? [] : one.files)));
+    this.files.remove(command.files.filter((name) => !others.has(name))).catch(warn);
+  }
+
+  /** What was sent once had its files on the server. */
+  private hasFiles({ sentAt, lacksFiles, files }: Command): boolean {
+    return (sentAt !== null && !lacksFiles) || files.every((name) => this.files.isWhole(name));
+  }
+
+  /** Brings the files the waiting commands speak of, one after another, while the other commands go. */
+  private async bring(now: number): Promise<void> {
+    if (this.isBringing || now < this.filesAt || this.nextFile() === undefined) {
+      return;
+    }
+
+    this.isBringing = true;
+    const isOurs = await (await this.opened).alone(async () => {
+      for (let name = this.nextFile(); name !== undefined && this.stopped === null && Date.now() >= this.filesAt; name = this.nextFile()) {
+        await this.bringOne(name);
+      }
+    }, 'files').catch(() => false);
+    this.isBringing = false;
+    const ms = isOurs ? 0 : ELSEWHERE;
+
+    if (this.timer === undefined || Date.now() + ms < this.due) {
+      this.wait(ms);
+    }
+  }
+
+  private nextFile(): string | undefined {
+    return this.waiting.filter((command) => command.seq !== null && !this.hasFiles(command)).flatMap(({ files }) => files).find((name) => !this.files.isWhole(name));
+  }
+
+  private async bringOne(name: string): Promise<void> {
+    const needing = (): Command[] => this.waiting.filter(({ files }) => files.includes(name));
+
+    try {
+      await this.files.bring(name, () => this.stopped === null && needing().length > 0);
+      this.fileFailures = 0;
+    } catch (failure) {
+      if (failure instanceof LostFile) {
+        needing().forEach((command) => { this.refuse(command, { code: 'file_missing', detail: failure.message }); });
+      } else if (failure instanceof RequestFailure && failure.isPassing) {
+        this.filesAt = Date.now() + Math.max(pause(this.fileFailures++), failure.after ?? 0);
+        needing().forEach((command) => { command.error = { code: failure.code, message: failure.message }; });
+      } else {
+        const { status, message } = failure as RequestFailure;
+
+        if (OF_THE_FILE.includes(status)) {
+          needing().forEach((command) => { this.refuse(command, { code: status === 413 ? 'file_too_large' : 'file_refused', detail: message }); });
+        } else {
+          this.failed(failure as RequestFailure);
+        }
+      }
+
+      this.changed();
+    }
   }
 
   /** Nobody will create what the others need. */
@@ -709,7 +817,7 @@ export class LiveQueue implements Queue {
     }
 
     this.current = Object.freeze({
-      waiting: Object.freeze(this.waiting.map(({ id, name, args, sentAt, attempts, error }) => Object.freeze({ id, name, args, isSent: sentAt !== null, attempts, error }))),
+      waiting: Object.freeze(this.waiting.map(({ id, name, args, sentAt, attempts, error, files }) => Object.freeze({ id, name, args, isSent: sentAt !== null, attempts, error, ...(files.length === 0 ? {} : { upload: this.files.progress(files) }) }))),
       rejected: Object.freeze(this.commands.flatMap(({ id, name, args, reason }) => (reason === null ? [] : [Object.freeze({ id, name, args, reason })]))),
       stopped: this.stopped,
     });

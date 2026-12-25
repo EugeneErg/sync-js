@@ -1,8 +1,8 @@
 import type { Json } from './protocol.js';
 import type { OpenStorage, Storage, Table, TableKey, Tables } from './storage.js';
 
-const VERSION = 1;
-const TABLES: readonly Table[] = ['meta', 'commands', 'reads', 'uses'];
+const VERSION = 2;
+const TABLES: readonly Table[] = ['meta', 'commands', 'reads', 'uses', 'files'];
 
 export interface IndexedDbOptions {
   /** Who has signed in: everyone has a storage of his own. null when the project knows no users. */
@@ -36,7 +36,9 @@ class Database implements OpenStorage {
 
   async open(): Promise<IDBDatabase> {
     const opening = indexedDB.open(this.title, VERSION);
-    opening.onupgradeneeded = () => { TABLES.forEach((table) => { opening.result.createObjectStore(table); }); };
+    opening.onupgradeneeded = () => {
+      TABLES.filter((table) => !opening.result.objectStoreNames.contains(table)).forEach((table) => { opening.result.createObjectStore(table); });
+    };
     const database = await answered(opening);
     const lost = (): void => {
       database.close();
@@ -76,7 +78,7 @@ class Database implements OpenStorage {
     return result;
   }
 
-  async alone(work: () => Promise<void>): Promise<boolean> {
+  async alone(work: () => Promise<void>, name: string): Promise<boolean> {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- old browsers and pages without https have none
     if (typeof navigator === 'undefined' || navigator.locks === undefined) {
       await work(); // two windows may send one command: the server does it once
@@ -84,7 +86,7 @@ class Database implements OpenStorage {
       return true;
     }
 
-    return navigator.locks.request(this.title, { ifAvailable: true }, async (lock) => {
+    return navigator.locks.request(`${this.title} ${name}`, { ifAvailable: true }, async (lock) => {
       if (lock !== null) {
         await work();
       }

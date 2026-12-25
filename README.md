@@ -10,7 +10,7 @@ It is not on npm yet, so this is the address of a release. The package has its n
 
 It speaks [the sync standard](https://eugeneerg.github.io/docs/standards/sync/), so the server may be any one that does.
 
-> Being made: files. Nothing is stable before 1.0.
+> Nothing is stable before 1.0.
 
 ## Reading
 
@@ -128,6 +128,22 @@ An effect is laid over the data of every read, each time anew, so when the comma
 
 `matches` chooses by the arguments. A list with arguments must be chosen: only the project knows whether a new book is of that genre. What is appended to a list of which not all is here is not shown; it will come with its page.
 
+### Files
+
+```ts
+const photo = sync.file(input.files[0]);                   // a name, at once
+sync.run('addPhoto', { ad, photo });
+```
+
+- **The command waits for its files**, and holds nobody but those over the same records.
+- **A file goes by pieces**, and after a break goes on from where it was. With a storage that stays it goes on after the page was closed, too.
+- **How much is there** tells `upload: { sent, size }` of a waiting command, in bytes.
+- **To show it before the server does**, take `URL.createObjectURL(file)`; after the page was opened anew, `await sync.blob(photo)` gives the file while its command is not done.
+- **What the server does not take** refuses the command: `file_too_large`, `file_refused`, or a reason of the project. The file stays until `dismiss()`, so the same command may be given again.
+- **A file chosen and not used** is removed in a day.
+
+They go by [tus](https://tus.io/protocols/resumable-upload) to `files` beside the `url`: `/files` for `/sync`. Another address is the option `files`. A piece is up to 900 KB, because nginx takes no more than 1 MB until it is told to; when something on the way takes less, the pieces get smaller by themselves.
+
 ### The queue
 
 ```ts
@@ -136,7 +152,7 @@ sync.queue.subscribe(({ waiting, rejected, stopped }) => { /* … */ });
 
 | | |
 |---|---|
-| `waiting` | the commands not done yet: `id`, `name`, `args`, `isSent`, `attempts`, `error` of the last attempt |
+| `waiting` | the commands not done yet: `id`, `name`, `args`, `isSent`, `attempts`, `error` of the last attempt, `upload` of its files |
 | `rejected` | the refused ones with the `reason`, until `dismiss(id)` |
 | `stopped` | why nothing is sent at all: the user has to sign in, or the client is too old. `resume()` goes on |
 | `cancel(id)` | takes back a command that was never sent, and those that need the record it creates. Gives `false` when it is too late |
@@ -202,7 +218,7 @@ Without `storage` the same is kept until the page is closed: a list the user com
 - **When the device cannot keep a command**, the reads give their place. If that is not enough, it is refused with `not_saved`. When there is no storage at all, the client works as without one and says so in the console.
 - A browser may clear a storage by itself when the disk is full; `navigator.storage.persist()` asks it not to.
 
-Another place, such as SQLite of a telephone, is an object with the interface `Storage`: a few tables, a transaction, a word to the others.
+Another place, such as SQLite of a telephone, is an object with the interface `Storage`: a few tables, a transaction, a word to the others. In the table `files` the values hold a `Blob`.
 
 ## In React
 
