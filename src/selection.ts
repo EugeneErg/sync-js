@@ -62,6 +62,39 @@ export interface LinkPlan {
   readonly plan: Plan | null;
 }
 
+/** What the pages of one list inside of a record are asked for by, apart from the read it stands in. */
+export interface InnerPlan {
+  /** The name of the list there. It is not the one the program has given: the same list may stand in its own records too. */
+  readonly name: string;
+  readonly plan: Plan;
+  /** Of the records of the list. */
+  readonly items: Plan;
+  /** How many of them one page has. */
+  readonly size: number;
+}
+
+/** @param name of a link with pages */
+export function insideOf(owner: Plan, name: string): InnerPlan {
+  const { args, page } = owner.sent[name] as Exclude<Selected, true>;
+  const items = (owner.links.get(name) as LinkPlan).plan ?? owner; // in a tree they are as their owner is
+  const field = name.replace(/~.*$/, '');
+  const inner = `${field}~~`;
+  const { size } = page as { readonly size: number };
+
+  return {
+    name: inner,
+    items,
+    size,
+    plan: {
+      ...owner,
+      values: [],
+      links: new Map([[inner, { isMany: true, plan: items }]]),
+      sent: { [inner]: { field, ...(args === undefined ? {} : { args }), page: { size }, select: items.sent } },
+      arguments: new Map([...items.arguments, [`${owner.type} ${inner}`, owner.arguments.get(`${owner.type} ${name}`) as Readonly<Record<string, unknown>>]]),
+    },
+  };
+}
+
 /** @throws WrongRead */
 export function planned(schema: Schema, type: string, selection: Selection): Plan {
   const described = schema.types[type];

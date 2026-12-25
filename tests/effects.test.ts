@@ -37,12 +37,12 @@ interface Book {
 const after = (effect: (draft: Draft) => void, given: Partial<Ground> = {}): readonly Book[] => {
   const plan = planned(schema, 'book', selection);
   const { content: now, pending } = affected(content, [{ name: 'test', args: {}, effect }], {
-    schema, name: 'books', args: {}, plan, isList: true, isFirst: true, isLast: true,
+    schema, name: 'books', args: {}, plan, isList: true, isFirst: true, isLast: true, inside: null,
     find: (type, key, names) => { const entry = others.get(`${type} ${key}`); return entry !== undefined && names.every((name) => entry.fields.has(name)) ? entry : null; },
     ...given,
   });
 
-  return shown(now, plan, { pending, first: (_, key) => key }) as unknown as readonly Book[];
+  return shown(now, plan, { pending, first: (_, key) => key, inside: () => null }) as unknown as readonly Book[];
 };
 const keys = (list: readonly { readonly $key: string }[] | undefined): string[] | undefined => list?.map(({ $key }) => $key);
 
@@ -183,7 +183,7 @@ describe('an effect', () => {
   it('works for a tree', () => {
     const plan = planned(schema, 'comment', { text: true, parent: repeat({ total: 3 }), replies: repeat({ limit: 5, total: 9 }) });
     const tree = applied(null, { kind: 'full', root: [{ $: 0 }], refs: [{ t: 'comment', k: '1', v: { text: 'a', parent: null, replies: page() } }], mark: null, topics: [] });
-    const { content: now } = affected(tree, [{ name: 'reply', args: {}, effect: (draft) => { draft.create('comment', 'tmp_1', { text: 'b', parent: 1 }); draft.list('comment', 1, 'replies').append('tmp_1'); } }], { schema, name: 'comments', args: {}, plan, isList: true, isFirst: true, isLast: true, find: () => null });
+    const { content: now } = affected(tree, [{ name: 'reply', args: {}, effect: (draft) => { draft.create('comment', 'tmp_1', { text: 'b', parent: 1 }); draft.list('comment', 1, 'replies').append('tmp_1'); } }], { schema, name: 'comments', args: {}, plan, isList: true, isFirst: true, isLast: true, inside: null, find: () => null });
 
     expect(shown(now, plan)).toMatchObject([{ text: 'a', replies: [{ $key: 'tmp_1', text: 'b', replies: [] }] }]);
   });
@@ -201,7 +201,7 @@ describe('an effect', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const small = { ...schema, types: { book: { key: { name: 'id', type: 'integer' }, fields: { title: { schema: rules } } } } };
     const plan = planned(small, 'book', { title: true });
-    const { content: now } = affected({ ...content, root: [], entries: new Map() }, [{ name: 'a', args: {}, effect: (draft) => { draft.create('book', 5, {}); draft.read('books').append(5); } }], { schema: small, name: 'books', args: {}, plan, isList: true, isFirst: true, isLast: true, find: () => null });
+    const { content: now } = affected({ ...content, root: [], entries: new Map() }, [{ name: 'a', args: {}, effect: (draft) => { draft.create('book', 5, {}); draft.read('books').append(5); } }], { schema: small, name: 'books', args: {}, plan, isList: true, isFirst: true, isLast: true, inside: null, find: () => null });
 
     expect(shown(now, plan).length).toBe(mayBe ? 1 : 0);
   });

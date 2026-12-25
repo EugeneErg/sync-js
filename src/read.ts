@@ -1,14 +1,14 @@
-import { applied, BrokenAnswer, type Content, type Entry, Reference } from './content.js';
+import { applied, BrokenAnswer, type Content, type Entry, entryId, Reference, type Value } from './content.js';
 import { pause, type RequestFailure } from './connection.js';
 import { affected, type Applying } from './effects.js';
 import type { Asking } from './exchange.js';
 import { Horizon } from './horizon.js';
 import { unpacked } from './packed.js';
-import type { AskedPortion, PortionAnswer, PortionError, Violation } from './protocol.js';
-import type { Plan, SentArguments } from './selection.js';
+import type { AskedPortion, PortionAnswer, PortionError, Selected, Violation } from './protocol.js';
+import { type InnerPlan, insideOf, type Plan, type SentArguments } from './selection.js';
 import type { Schema, SchemaRead } from './schema.js';
 import type { KeptPart } from './shelf.js';
-import { kept, listed, type Shown, shown } from './view.js';
+import { grow, kept, listed, type Shown, shown } from './view.js';
 
 /** Why the data are not here, or are not fresh. */
 export class ReadFailure extends Error {
@@ -46,6 +46,13 @@ export interface AskedRead {
   readonly size: number | null;
   readonly isList: boolean;
   readonly follow: boolean;
+  /** It gives the pages of a list inside of one record, and not of its own. */
+  readonly inside?: Inside;
+}
+
+interface Inside extends InnerPlan {
+  /** How many records of the list are on the screen already. */
+  readonly shown: number;
 }
 
 /** What a read needs of its client. */
@@ -134,8 +141,13 @@ export interface Read<Data> {
   /** Asks the server whether something has changed. Nothing happens while nobody is subscribed. */
   refresh(): void;
 
-  /** Gives the next page. Nothing happens when there is none, or the last one has not come yet. */
-  more(): void;
+  /**
+   * Gives the next page. Nothing happens when there is none, or the last one has not come yet.
+   *
+   * @param list a list inside of a record, as it stands in the data: `books.more(book.reviews)`. When it is not there,
+   *             nothing happens
+   */
+  more(...list: [] | [list: readonly unknown[] | null | undefined]): void;
 }
 
 export class LiveRead<Data> implements Read<Data>, OpenRead {
@@ -147,12 +159,19 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
   private restoring: 'not yet' | 'now' | 'done' = 'not yet';
   /** The storage has something else. */
   private isDirty = false;
+  /** The lists inside of the records that have more than their first page. */
+  private readonly inner = new Map<string, Inner>();
+  /** Those of them that are on the screen. */
+  private readonly met = new Set<Inner>();
+  private readonly plans = new Map<Plan, number>();
+  /** What they tell now needs not be told on: it will be in a moment. */
+  private isShowing = false;
 
   constructor(
     private readonly client: Reading,
     private readonly read: AskedRead,
   ) {
-    this.parts = [new Part(null, null, read.size)];
+    this.parts = [this.first];
   }
 
   get state(): ReadState<Data> {
@@ -180,6 +199,7 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
       this.changed();
       this.publish(); // commands may have been given while nobody looked
       void this.restore();
+      this.inner.forEach((one) => { one.leave = this.look(one.read); });
     }
 
     own(this.current);
@@ -188,6 +208,7 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
       if (this.listeners.delete(own) && this.listeners.size === 0) {
         this.client.closed(this);
         this.parts.forEach((part) => { clearTimeout(part.timer); });
+        this.inner.forEach((one) => { one.leave(); });
       }
     };
   }
@@ -201,11 +222,19 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
       part.failures = 0;
       this.request(part);
     }
+
+    this.inner.forEach(({ read }) => { read.refresh(); });
   }
 
-  more(): void {
+  more(...given: [] | [list: readonly unknown[] | null | undefined]): void {
+    if (given.length > 0) {
+      grow(given[0] ?? []);
+
+      return;
+    }
+
     const last = this.parts.at(-1);
-    const end = last?.content?.end ?? null;
+    const end = last?.content == null ? null : this.page(last.content).end;
 
     if (last === undefined || end === null || !this.current.hasMore) {
       return;
@@ -223,6 +252,10 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
 
   /** Tells the listeners, if there is something to tell. */
   publish(): void {
+    this.isShowing = true;
+    this.inner.forEach(({ read }) => { read.publish(); }); // they are shown by this one, and at one moment with it
+    this.isShowing = false;
+
     if (!this.hasChanged) {
       return;
     }
@@ -243,6 +276,10 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
         listener(this.current);
       }
     }
+  }
+
+  private get first(): Part {
+    return new Part(null, null, this.read.inside === undefined ? this.read.size : Math.min(this.read.inside.shown + this.read.inside.size, this.client.schema.limits.page));
   }
 
   /** The parts that have come, up to the first that has not. */
@@ -277,21 +314,18 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
 
   private now(): ReadState<Data> {
     const isLoaded = this.parts[0]?.content != null || this.created !== null;
-    const error = this.parts.find((part) => part.error !== null)?.error ?? null;
     const last = this.parts.findLast((part) => part.content !== null);
-    const hasMore = last === this.parts.at(-1) && last?.content?.more === true;
+    const hasMore = last !== undefined && last === this.parts.at(-1) && this.page(last.content as Content).more;
+
+    const data = isLoaded ? kept(this.current.data, this.data(hasMore)) : undefined;
+    this.forget();
+    const error = [...this.parts, ...[...this.inner.values()].map(({ read }) => read.state)].find((one) => one.error !== null)?.error ?? null;
 
     if (!isLoaded && error === null) {
       return NOTHING;
     }
 
-    return {
-      data: isLoaded ? kept(this.current.data, this.data(hasMore)) : undefined,
-      status: isLoaded ? 'ready' : 'error',
-      stale: isLoaded && error !== null,
-      error,
-      hasMore,
-    };
+    return { data, status: isLoaded ? 'ready' : 'error', stale: isLoaded && error !== null, error, hasMore };
   }
 
   /** What to lay the effects on when the record itself is not on the server yet. */
@@ -322,10 +356,15 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
         isList: this.read.isList,
         isFirst: index === 0,
         isLast: index === this.parts.length - 1 && !hasMore,
+        inside: this.read.inside?.name ?? null,
         find: (type, key, names) => this.client.find(type, key, names),
       });
 
-      for (const record of shown(now, this.read.plan, { pending, first: (type, key) => this.client.first(type, key) })) {
+      const { inside } = this.read;
+      const root = inside === undefined ? now : { ...now, root: this.page(now).items };
+      const marks = { pending, first: (type: string, key: string) => this.client.first(type, key), inside: (plan: Plan, owner: Entry, name: string) => this.within(plan, owner, name) };
+
+      for (const record of shown(root, inside?.items ?? this.read.plan, marks, (plan, owner, name) => { this.grow(plan, owner, name); })) {
         records.push({ record, askedAt: part.askedAt });
         latest.set(record.$key, Math.max(part.askedAt, latest.get(record.$key) ?? -Infinity));
       }
@@ -334,7 +373,93 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     // while one of the parts is older, a record may stand in two of them
     const data = records.filter(({ record, askedAt }) => latest.get(record.$key) === askedAt).map(({ record }) => record);
 
-    return (this.read.isList ? listed(data, hasMore) : (data[0] ?? null)) as Data;
+    return (this.read.isList ? listed(data, hasMore, () => { this.more(); }) : (data[0] ?? null)) as Data;
+  }
+
+  /** The bounds of what has come, and the records of a list inside. */
+  private page({ root, entries, end, more }: Content): Page {
+    const { inside } = this.read;
+
+    if (inside === undefined) {
+      return { items: [], end, more };
+    }
+
+    const owner = root instanceof Reference ? entries.get(entryId(root.type, root.key)) : undefined; // it may be gone, or not for this user
+
+    return (owner?.fields.get(inside.name) ?? { items: [], end: null, more: false }) as unknown as Page;
+  }
+
+  private within(plan: Plan, owner: Entry, name: string): { readonly items: readonly Shown[] | undefined } | null {
+    const inner = this.inner.get(this.place(plan, owner, name));
+
+    if (inner === undefined) {
+      return null;
+    }
+
+    this.met.add(inner);
+
+    return { items: inner.read.state.data };
+  }
+
+  /** The next page of a list inside. From now on the whole list is asked for by itself. */
+  private grow(plan: Plan, owner: Entry, name: string): void {
+    const { type, key } = owner;
+    const place = this.place(plan, owner, name);
+
+    if (this.listeners.size === 0 || this.inner.has(place)) {
+      return;
+    }
+
+    const inside = insideOf(plan, name);
+    const args = { type, key };
+    const { items } = owner.fields.get(name) as unknown as Page;
+    const read = new LiveRead<readonly Shown[]>(this.client, {
+      name: '$record',
+      args,
+      given: args,
+      described: { returns: type, keys: { key: { keyOf: type } } },
+      plan: inside.plan,
+      size: inside.size,
+      isList: true,
+      follow: this.read.follow,
+      inside: { ...inside, shown: items.length },
+    });
+    this.inner.set(place, { read, leave: this.look(read) });
+    this.changed();
+    this.publish();
+  }
+
+  private look(read: LiveRead<readonly Shown[]>): () => void {
+    this.isShowing = true; // it tells its state at once
+    const leave = read.subscribe(() => {
+      this.changed();
+
+      if (!this.isShowing) {
+        this.publish();
+      }
+    });
+    this.isShowing = false;
+
+    return leave;
+  }
+
+  /** The lists whose records are gone from the screen. */
+  private forget(): void {
+    for (const [place, inner] of this.inner) {
+      if (!this.met.has(inner)) {
+        inner.leave();
+        this.inner.delete(place);
+      }
+    }
+
+    this.met.clear();
+  }
+
+  private place(plan: Plan, { type, key }: Entry, name: string): string {
+    const number = this.plans.get(plan) ?? this.plans.size;
+    this.plans.set(plan, number); // one record may be chosen twice, each time with other fields
+
+    return JSON.stringify([number, type, key, name]);
   }
 
   private changed(): void {
@@ -400,12 +525,13 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
   private asked({ after, until, size, content }: Part, args: SentArguments): AskedPortion {
     // others may have put records inside of the bounds
     const most = until === null || size === null ? size : Math.min(size * 2, this.client.schema.limits.page);
+    const page = most === null ? {} : { page: { size: most, ...(after === null ? {} : { after }), ...(until === null ? {} : { until }) } };
+    const { inside, plan: { sent } } = this.read;
 
     return {
       name: this.read.name,
       args,
-      select: this.read.plan.sent,
-      ...(most === null ? {} : { page: { size: most, ...(after === null ? {} : { after }), ...(until === null ? {} : { until }) } }),
+      ...(inside === undefined ? { select: sent, ...page } : { select: { [inside.name]: { ...(sent[inside.name] as Exclude<Selected, true>), ...page } } }),
       mark: content?.mark ?? null,
     };
   }
@@ -433,8 +559,10 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
       return;
     }
 
-    if (part.until !== null && content.more && content.end !== null) {
-      this.fill(into ?? new Filling(part), part, content, moment);
+    const { more, end } = this.page(content);
+
+    if (part.until !== null && more && end !== null) {
+      this.fill(into ?? new Filling(part), part, content, end, moment);
     } else {
       this.put(part, content, moment);
 
@@ -455,12 +583,12 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
   }
 
   /** More records stand within the bounds now than one page holds: takes the rest, and until then shows what was there. */
-  private fill(filling: Filling, part: Part, content: Content, moment: Moment): void {
-    const got = new Part(part.after, content.end, part.size);
+  private fill(filling: Filling, part: Part, content: Content, end: string, moment: Moment): void {
+    const got = new Part(part.after, end, part.size);
     this.put(got, content, moment);
     filling.got.push(got);
     filling.part.isAsking = true;
-    this.request(new Part(content.end, part.until, part.size), filling);
+    this.request(new Part(end, part.until, part.size), filling);
   }
 
   private replace({ part, got }: Filling, last: Part): void {
@@ -488,7 +616,7 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     }
 
     if (error.code === 'denied') {
-      const first = new Part(null, null, this.read.size);
+      const { first } = this;
       this.parts = [first];
       this.isDirty = true;
       this.fail(first, new ReadFailure(error.code, error.detail));
@@ -508,6 +636,18 @@ export class LiveRead<Data> implements Read<Data>, OpenRead {
     part.error = failure instanceof ReadFailure ? failure : new ReadFailure('code' in failure ? failure.code : 'broken_answer', failure.message);
     this.changed();
   }
+}
+
+interface Page {
+  readonly items: readonly Value[];
+  readonly end: string | null;
+  readonly more: boolean;
+}
+
+/** A list inside of a record, with pages of its own. */
+interface Inner {
+  readonly read: LiveRead<readonly Shown[]>;
+  leave: () => void;
 }
 
 /** Lets the part be asked for again. */

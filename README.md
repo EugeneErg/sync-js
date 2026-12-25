@@ -3,14 +3,14 @@
 The client of [sync](https://github.com/EugeneErg/sync): the front chooses the data, gets only what has changed, and loses no action made without a connection. For any framework or none; no dependencies.
 
 ```sh
-npm install https://github.com/EugeneErg/sync-js/releases/download/v0.4.3/sync.tgz
+npm install https://github.com/EugeneErg/sync-js/releases/download/v0.5.0/sync.tgz
 ```
 
 It is not on npm yet, so this is the address of a release. The package has its name, `@eugene-erg/sync`, all the same. For the next version give its address.
 
 It speaks [the sync standard](https://eugeneerg.github.io/docs/standards/sync/), so the server may be any one that does.
 
-> Being made: more of a nested list, signals, files. Nothing is stable before 1.0.
+> Being made: signals, files. Nothing is stable before 1.0.
 
 ## Reading
 
@@ -35,6 +35,7 @@ const stop = books.subscribe(({ data, status, hasMore }) => {
 });
 
 books.more();      // the next page
+books.more(book.reviews);   // the next page of a list inside of a record
 books.refresh();   // ask now whether something has changed
 stop();
 ```
@@ -57,9 +58,19 @@ A lost connection and a failure of the server pass by themselves: the client ask
 ### The records
 
 - The key and the version come always. `$key` is the key as a text, for the rows of a list.
-- **A link to one** is a record or `null`. **A link to many** is an array; `hasMore(book.reviews)` tells whether the server has more of it.
+- **A link to one** is a record or `null`. **A link to many** is an array; `hasMore(book.reviews)` tells whether the server has more of it, and `books.more(book.reviews)` takes the next page.
 - **A hidden field** is there without a value: `undefined`.
 - **One link twice** has a second name: `'reviews~2': many({ limit: 1 }, { rating: true })`.
+
+### A list inside of a record
+
+```ts
+if (hasMore(book.reviews)) {
+  button.onclick = () => books.more(book.reviews);         // the read it was taken from, and the list as it is there
+}
+```
+
+The list grows in its place, in the same record of the same read. From then on it has pages of its own: what is added or removed anywhere in it comes with the next refresh, without gaps and repetitions. Effects reach all of it. When the record leaves the screen, its list is asked for no more; after the page is opened again, the list begins with its first page.
 
 ### A tree
 
@@ -69,6 +80,8 @@ sync.read('comments', {}, {
   replies: repeat({ limit: 10, total: 200 }),              // the same fields at any depth, up to 200 records
 });
 ```
+
+`comments.more(comment.replies)` opens the replies that were cut, at any depth.
 
 A chain to the root is the same: `parent: repeat({ total: 20 })`. Where it was cut there is `undefined`, and `null` is its end. In data that go in a circle a record is shown inside of itself once, and without what is under it.
 
