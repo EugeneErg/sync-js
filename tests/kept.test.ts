@@ -61,7 +61,7 @@ const watched = (change: (one: OpenStorage, work: Parameters<OpenStorage['change
   open: async () => {
     const one = await under.open();
 
-    return { isDurable: one.isDurable, change: (work) => change(one, work) as Promise<never>, alone: (work) => one.alone(work), tell: (message) => { one.tell(message); }, listen: (listener) => { one.listen(listener); }, close: () => { one.close(); }, ...more };
+    return { isDurable: one.isDurable, change: (work) => change(one, work) as Promise<never>, alone: (work, name) => one.alone(work, name), tell: (message) => { one.tell(message); }, listen: (listener) => { one.listen(listener); }, close: () => { one.close(); }, ...more };
   },
 });
 

@@ -47,6 +47,8 @@ export interface SchemaKey {
 }
 
 export interface SchemaCommand extends SchemaArguments {
+  /** The arguments that are names of files. */
+  readonly files?: readonly string[];
   readonly anyVersion?: boolean;
   readonly replaceable?: boolean;
   readonly result?: unknown;

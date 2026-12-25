@@ -27,6 +27,8 @@ export interface ClientOptions<S = Shape> {
   readonly schema: Schema;
   /** Where the server is: "/sync" when it is not said. */
   readonly url?: string;
+  /** Where the files are brought, by tus: "files" beside the `url`, when it is not said. */
+  readonly files?: string;
   /** Added to every request, such as Authorization. */
   readonly headers?: () => HeadersInit | Promise<HeadersInit>;
   /** What to show at once for the commands, by their names. Without one the data change when the server has answered. */
@@ -76,7 +78,7 @@ export class Client<S extends object = Shape> {
   private isAnswering = false;
   private stale: Stale[] = [];
 
-  constructor({ schema, url = '/sync', headers = () => ({}), effects = {}, fetch: send = (...given) => fetch(...given), storage = memory(), channel, surroundings = browser() }: ClientOptions<S>) {
+  constructor({ schema, url = '/sync', files = url.replace(/[^/]*$/, 'files'), headers = () => ({}), effects = {}, fetch: send = (...given) => fetch(...given), storage = memory(), channel, surroundings = browser() }: ClientOptions<S>) {
     const connection = new Connection(url, send, headers);
     this.schema = schema;
     this.surroundings = surroundings;
@@ -117,7 +119,7 @@ export class Client<S extends object = Shape> {
         }
       },
       holds: (seq) => this.exchange.holds(seq) && this.known.every(({ horizon }) => horizon.has(seq)),
-    }, this.opened);
+    }, this.opened, files);
     this.listening = channel === undefined ? null : new Listening(channel, {
       all: () => [...this.open].filter(({ isFollowing }) => isFollowing),
       tick: () => this.requests,
@@ -222,6 +224,20 @@ export class Client<S extends object = Shape> {
    */
   newId(type: TypeName<S>): string {
     return this.commands.newId(type);
+  }
+
+  /**
+   * Keeps a file the user has chosen. Give its name to a command at once: the file goes by itself, and the command after it.
+   *
+   * @returns the name
+   */
+  file(blob: Blob): string {
+    return this.commands.files.add(blob);
+  }
+
+  /** A file by its name, to show it before the server has it; null when no command that is not done speaks of it. */
+  blob(name: string): Promise<Blob | null> {
+    return this.commands.files.blob(name);
   }
 
   /**

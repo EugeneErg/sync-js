@@ -1,6 +1,7 @@
 import type { Json } from './protocol.js';
 
-export type Table = 'meta' | 'commands' | 'reads' | 'uses';
+/** In "files" the values hold a Blob, and in the others only what JSON has. */
+export type Table = 'meta' | 'commands' | 'reads' | 'uses' | 'files';
 export type TableKey = number | string;
 
 /** The tables within one transaction. */
@@ -26,11 +27,13 @@ export interface OpenStorage {
   /** All or nothing, one transaction after another. The work waits for nothing but the tables. */
   change<Result>(work: (tables: Tables) => Promise<Result>): Promise<Result>;
   /**
-   * Does the work, unless another client of this storage is doing its own now.
+   * Does the work, unless another client of this storage is doing the same now.
+   *
+   * @param name of the work: different ones do not hinder each other
    *
    * @returns whether it was done
    */
-  alone(work: () => Promise<void>): Promise<boolean>;
+  alone(work: () => Promise<void>, name: string): Promise<boolean>;
   /** Tells the other clients of this storage. */
   tell(message: Json): void;
   /** @param listener what the others tell; there is one */
@@ -43,7 +46,7 @@ export function memory(): Storage {
   const tables = new Map<Table, Map<TableKey, Json>>();
   const clients = new Map<object, (message: Json) => void>();
   let last: Promise<unknown> = Promise.resolve();
-  let isBusy = false;
+  const busy = new Set<string>();
 
   return {
     open: () => {
@@ -63,17 +66,17 @@ export function memory(): Storage {
 
           return result;
         },
-        alone: async (work) => {
-          if (isBusy) {
+        alone: async (work, name) => {
+          if (busy.has(name)) {
             return false;
           }
 
-          isBusy = true;
+          busy.add(name);
 
           try {
             await work();
           } finally {
-            isBusy = false;
+            busy.delete(name);
           }
 
           return true;

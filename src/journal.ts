@@ -214,6 +214,7 @@ export class Journal {
         await tables.clear('commands');
         await tables.clear('reads');
         await tables.clear('uses');
+        await tables.clear('files');
       });
       storage.tell({ cleared: true });
     });

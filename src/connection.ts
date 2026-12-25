@@ -1,5 +1,6 @@
 import { PROTOCOL } from './protocol.js';
 
+const TUS = '1.0.0';
 const LONGEST_PAUSE = 60_000;
 
 /** The whole request has failed: there is no connection, or the server has refused it. */
@@ -39,23 +40,11 @@ export class Connection {
    * @throws RequestFailure and nothing else
    */
   async post<Answer extends object>(path: string, body: object, field: keyof Answer & string): Promise<Answer> {
-    let response: Response;
-
-    try {
-      const headers = new Headers(await this.headers());
-      headers.set('Content-Type', 'application/json');
-      headers.set('Sync-Protocol', PROTOCOL);
-      response = await this.send(this.url + path, { method: 'POST', headers, body: JSON.stringify(body) });
-    } catch (error) {
-      throw new RequestFailure(0, 'no_connection', error instanceof Error ? error.message : 'There is no connection.');
-    }
-
+    const response = await this.answered('POST', this.url + path, { 'Content-Type': 'application/json', 'Sync-Protocol': PROTOCOL }, JSON.stringify(body));
     const answer = (await response.json().catch(() => null)) as (Answer & { code?: string; detail?: string }) | null;
 
     if (!response.ok) {
-      const seconds = Number(response.headers.get('Retry-After') ?? NaN);
-
-      throw new RequestFailure(response.status, answer?.code ?? 'unknown', answer?.detail ?? `The server has answered ${String(response.status)}.`, Number.isNaN(seconds) ? null : seconds * 1000);
+      throw refusal(response, answer);
     }
 
     if (answer === null || !(field in answer)) {
@@ -64,6 +53,43 @@ export class Connection {
 
     return answer;
   }
+
+  /**
+   * A request of tus.
+   *
+   * @throws RequestFailure and nothing else
+   */
+  async bring(method: string, url: string, given: Readonly<Record<string, string>>, body: Blob | null = null): Promise<Response> {
+    const response = await this.answered(method, url, { 'Tus-Resumable': TUS, ...given }, body);
+
+    if (!response.ok) {
+      throw refusal(response, (await response.json().catch(() => null)) as Told | null);
+    }
+
+    return response;
+  }
+
+  private async answered(method: string, url: string, given: Readonly<Record<string, string>>, body: BodyInit | null): Promise<Response> {
+    try {
+      const headers = new Headers(await this.headers());
+      Object.entries(given).forEach(([name, value]) => { headers.set(name, value); });
+
+      return await this.send(url, { method, headers, body });
+    } catch (error) {
+      throw new RequestFailure(0, 'no_connection', error instanceof Error ? error.message : 'There is no connection.');
+    }
+  }
+}
+
+interface Told {
+  readonly code?: string;
+  readonly detail?: string;
+}
+
+function refusal(response: Response, told: Told | null): RequestFailure {
+  const seconds = Number(response.headers.get('Retry-After') ?? NaN);
+
+  return new RequestFailure(response.status, told?.code ?? 'unknown', told?.detail ?? `The server has answered ${String(response.status)}.`, Number.isNaN(seconds) ? null : seconds * 1000);
 }
 
 /** 1, 2, 4 … 60 seconds, and up to a half more by chance: or all would come at one moment. */
