@@ -1,6 +1,6 @@
 import type { Json } from './protocol.js';
 
-/** In "files" the values hold a Blob, and in the others only what JSON has. */
+/** In "files" the values hold a Blob, and in the others only what JSON has. A later version may have more tables: make one by its name. */
 export type Table = 'meta' | 'commands' | 'reads' | 'uses' | 'files';
 export type TableKey = number | string;
 

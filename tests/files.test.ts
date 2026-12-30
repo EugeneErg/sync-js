@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Client, type ClientOptions, indexedDb, memory, type OpenStorage, type Rejected, type Run, type Schema, type Storage } from '../src/index.js';
+import { type Client, createClient, type ClientOptions, indexedDb, memory, type OpenStorage, type Rejected, type Run, type Schema, type Storage } from '../src/index.js';
 import { typescript } from '../src/typescript.js';
 import { Tus } from './tus.js';
 
@@ -23,7 +23,7 @@ let number = 0;
 const clients: Client[] = [];
 
 const client = (options: Partial<ClientOptions> = {}): Client => {
-  const one = new Client({ schema, fetch: server.fetch, headers: () => ({ Authorization: 'Bearer anna' }), surroundings: { isVisible: () => true, watch: () => () => undefined }, ...options });
+  const one = createClient({ schema, fetch: server.fetch, headers: () => ({ Authorization: 'Bearer anna' }), surroundings: { isVisible: () => true, watch: () => () => undefined }, ...options });
   clients.push(one);
 
   return one;
