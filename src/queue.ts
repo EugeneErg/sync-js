@@ -7,7 +7,7 @@ import { fileNames, Files, LostFile, type Upload } from './files.js';
 import { type Ids, isTemporary, randomId, temporaryId, uuid } from './ids.js';
 import { Forgotten, Journal, type KeptCommand, type News, warn } from './journal.js';
 import { areLinked, type KeyArgument, keyArguments, type Role, touched } from './links.js';
-import type { CommandsAnswer, Json, Known, Outcome, PortionError, ReadsAnswer, SeenRecord, SentCommand, Violation } from './protocol.js';
+import { type CommandsAnswer, ended, type Json, type Known, type Outcome, type PortionError, type ReadsAnswer, type SeenRecord, type SentCommand, type Violation } from './protocol.js';
 import { type Schema, type SchemaCommand, sentArguments, WrongCommand } from './schema.js';
 import type { OpenStorage } from './storage.js';
 
@@ -581,7 +581,7 @@ export class LiveQueue implements Queue {
         // commands that never went stay free to be cancelled
         const { outcomes } = await this.connection.post<ReadsAnswer>('/read', { ...this.known, reads: {} }, 'reads');
         this.isUnsure = false;
-        this.learned(outcomes ?? []);
+        this.learned(ended(outcomes));
         // sent again, it might be done twice
         this.waiting.filter(isOld).forEach((command) => { this.refuse(command, { code: 'unknown', detail: 'It was sent too long ago: nobody knows whether it was done.' }); });
         this.changed();
@@ -660,7 +660,7 @@ export class LiveQueue implements Queue {
     }
 
     const failed = new Map(answer.failed.map(({ seq, error }) => [seq, error]));
-    this.learned(answer.outcomes);
+    this.learned(ended(answer.outcomes));
 
     for (const command of pack.filter(({ status }) => status === 'waiting')) {
       const error = failed.get(command.seq as number) ?? { code: 'at_work', detail: 'The server has not finished it yet.' };

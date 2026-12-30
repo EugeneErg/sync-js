@@ -1,0 +1,12 @@
+{
+    "about": "A command whose outcome has a status the client does not know is still at work: it is not taken back, its effect stays, and it is asked about again.",
+    "commands": [
+        { "name": "renameBook", "args": { "id": "1", "title": "Dune" } }
+    ],
+    "response": {
+        "outcomes": [
+            { "seq": 1, "status": "postponed", "until": "2027-01-01T00:00:00Z" }
+        ],
+        "failed": []
+    }
+}

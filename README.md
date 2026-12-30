@@ -279,7 +279,7 @@ A mistake in a selection is told when `read()` is called too, by the schema: `Wr
 
 ## The tests
 
-The answers in `tests/protocol` are [the stories](https://github.com/EugeneErg/sync/tree/main/protocol) every implementation must pass. After each step the client must have exactly what the server would give it anew; `whole.json` is that, as the PHP server has told it.
+The answers in `tests/protocol` are [the stories](https://github.com/EugeneErg/sync/tree/main/protocol) every implementation must pass. After each step the client must have exactly what the server would give it anew; `whole.json` is that, as the PHP server has told it. Those in `tests/protocol/client` are what only a newer server would say: a client stays on a device for long, so it must not lose an action of a user over a word it does not know.
 
 ## License
 

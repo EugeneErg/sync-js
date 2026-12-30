@@ -1,6 +1,6 @@
 import { type Connection, pause, type RequestFailure } from './connection.js';
 import { Horizon } from './horizon.js';
-import type { AskedPortion, Known, Outcome, PortionAnswer, ReadsAnswer } from './protocol.js';
+import { type AskedPortion, ended, type Known, type Outcome, type PortionAnswer, type ReadsAnswer } from './protocol.js';
 
 const TOGETHER = 10; // ms: what is asked for meanwhile goes in one request
 /** Somebody who waits for a portion. */
@@ -109,19 +109,19 @@ export class Exchange {
       return;
     }
 
-    const { outcomes, reads: answers } = answer;
-    const horizon = new Horizon(known, outcomes ?? []);
+    const outcomes = ended(answer.outcomes);
+    const horizon = new Horizon(known, outcomes);
     this.underway.delete(before);
     this.failures = 0;
-    this.told.learned(outcomes ?? []);
+    this.told.learned(outcomes);
 
     for (const [name, asking] of asked) {
-      const answer = answers[name] ?? { kind: 'error', error: { code: 'internal', detail: 'The server has not answered this.' } };
+      const told = answer.reads[name] ?? { kind: 'error', error: { code: 'internal', detail: 'The server has not answered this.' } };
 
-      if (asked.size > 1 && answer.kind === 'error' && ['too_many', 'too_heavy'].includes(answer.error.code)) {
+      if (asked.size > 1 && told.kind === 'error' && ['too_many', 'too_heavy'].includes(told.error.code)) {
         void this.send([asking]); // alone it may fit
       } else {
-        asking.answered(answer, horizon);
+        asking.answered(told, horizon);
       }
     }
 
