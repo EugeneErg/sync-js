@@ -45,6 +45,10 @@ export function applied(before: Content | null, answer: FullAnswer | DeltaAnswer
     return { ...tail(answer), root: read.value(answer.root), entries: read.entries(new Map()) };
   }
 
+  if (!['delta', 'same'].includes(answer.kind)) {
+    throw new Error(`The server has answered "${answer.kind}", which this version of the client does not know.`); // to ask anew would not help
+  }
+
   if (before === null) {
     throw new BrokenAnswer(`The server has answered "${answer.kind}" to who has nothing yet.`);
   }

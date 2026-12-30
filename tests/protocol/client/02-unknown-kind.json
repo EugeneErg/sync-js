@@ -1,0 +1,14 @@
+{
+    "about": "A portion answered in a way the client does not know is an error of this portion: what was there before stays, it is not asked again at once, and the others are shown.",
+    "reads": {
+        "p0": { "name": "books", "select": { "title": true }, "page": { "size": 2 } },
+        "p1": { "name": "book", "args": { "id": "1" }, "select": { "title": true } }
+    },
+    "response": {
+        "outcomes": [],
+        "reads": {
+            "p0": { "kind": "patch", "changes": [] },
+            "p1": { "kind": "full", "root": { "$": 0 }, "refs": [{ "t": "book", "k": "1", "v": { "revision": 2, "title": "Dune" } }], "mark": null, "topics": [] }
+        }
+    }
+}

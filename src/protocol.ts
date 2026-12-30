@@ -111,6 +111,11 @@ export type Outcome =
   | { readonly seq: number; readonly status: 'done'; readonly ids: Readonly<Record<string, string>>; readonly result: Json; readonly topics: readonly string[] }
   | { readonly seq: number; readonly status: 'rejected'; readonly error: PortionError };
 
+/** A newer server may tell of a command in a way that is not known here. Then its end is not known either: it is still at work. */
+export function ended(outcomes: readonly Outcome[] | null | undefined): readonly Outcome[] {
+  return (outcomes ?? []).filter(({ status }) => ['done', 'rejected'].includes(status));
+}
+
 export interface CommandsAnswer {
   readonly outcomes: readonly Outcome[];
   readonly failed: readonly { readonly seq: number; readonly error: PortionError }[];
