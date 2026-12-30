@@ -3,14 +3,12 @@
 The client of [sync](https://github.com/EugeneErg/sync): the front chooses the data, gets only what has changed, and loses no action made without a connection. For any framework or none; no dependencies.
 
 ```sh
-npm install https://github.com/EugeneErg/sync-js/releases/download/v0.6.0/sync.tgz
+npm install https://github.com/EugeneErg/sync-js/releases/download/v1.0.0/sync.tgz
 ```
 
 It is not on npm yet, so this is the address of a release. The package has its name, `@eugene-erg/sync`, all the same. For the next version give its address.
 
 It speaks [the sync standard](https://eugeneerg.github.io/docs/standards/sync/), so the server may be any one that does.
-
-> Nothing is stable before 1.0.
 
 ## Reading
 
@@ -218,7 +216,7 @@ Without `storage` the same is kept until the page is closed: a list the user com
 - **When the device cannot keep a command**, the reads give their place. If that is not enough, it is refused with `not_saved`. When there is no storage at all, the client works as without one and says so in the console.
 - A browser may clear a storage by itself when the disk is full; `navigator.storage.persist()` asks it not to.
 
-Another place, such as SQLite of a telephone, is an object with the interface `Storage`: a few tables, a transaction, a word to the others. In the table `files` the values hold a `Blob`.
+Another place, such as SQLite of a telephone, is an object with the interface `Storage`: a few tables, a transaction, a word to the others. Make a table by the name that is asked for: a later version may have one more. In the table `files` the values hold a `Blob`.
 
 ## In React
 
@@ -276,6 +274,18 @@ export interface Shop {
 `DataOf<typeof books>` is the type of the data of a read, for the parameters of a component.
 
 A mistake in a selection is told when `read()` is called too, by the schema: `WrongRead`.
+
+## What is promised
+
+Only a major version changes this:
+
+- **What the package exports**, with the names of the options and of the fields. New ones may come, and those of the options are never required. `createClient` makes a client; the class is not for extending.
+- **What you implement**: `Storage`, `Channel` and `Surroundings` get no new methods. `Storage` may be asked for a new table.
+- **The codes** of errors and refusals: `at_work`, `unknown`, `not_saved` and the others. New ones may come, so have words for one you do not know.
+- **What lies on a device**: a later version sends the commands that an earlier one has kept. What was read may be read anew.
+- **The file that `sync-types` writes** goes with every version of the same major one.
+
+The messages of the errors and of the console may change.
 
 ## The tests
 

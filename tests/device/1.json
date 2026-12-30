@@ -1,0 +1,152 @@
+{
+  "about": "What version 1.0 leaves on a device. Never change it: such devices are there, and every later version must send these commands.",
+  "meta": [
+    [
+      "client",
+      "xpqW38W9QRjSU2ek8IFp7w"
+    ],
+    [
+      "last",
+      4
+    ]
+  ],
+  "commands": [
+    [
+      1,
+      {
+        "id": "k0FEvmsiDs5pDZk4ui6nww",
+        "sent": {
+          "seq": 1,
+          "name": "renameBook",
+          "args": {
+            "id": "1",
+            "title": "Dune"
+          },
+          "seen": [
+            {
+              "t": "book",
+              "k": "1",
+              "version": null,
+              "own": []
+            }
+          ]
+        },
+        "given": {
+          "id": 1,
+          "title": "Dune"
+        },
+        "keys": [
+          {
+            "type": "book",
+            "key": "1",
+            "role": "changes"
+          }
+        ],
+        "sentAt": 1798632000010,
+        "outcome": null,
+        "endedAt": null
+      }
+    ],
+    [
+      2,
+      {
+        "id": "Wga-WpMmHd3_7s3q6Yu79g",
+        "sent": {
+          "seq": 2,
+          "name": "createBook",
+          "args": {
+            "id": "tmp_1y4NwGa6IuGy6OvkLzj0uQ",
+            "title": "New"
+          }
+        },
+        "given": {
+          "id": "tmp_1y4NwGa6IuGy6OvkLzj0uQ",
+          "title": "New"
+        },
+        "keys": [
+          {
+            "type": "book",
+            "key": "tmp_1y4NwGa6IuGy6OvkLzj0uQ",
+            "role": "creates"
+          }
+        ],
+        "sentAt": 1798632000010,
+        "outcome": null,
+        "endedAt": null
+      }
+    ],
+    [
+      3,
+      {
+        "id": "Fn30Xpgn592HRrbqS4tRFg",
+        "sent": {
+          "seq": 3,
+          "name": "renameBook",
+          "args": {
+            "id": "tmp_1y4NwGa6IuGy6OvkLzj0uQ",
+            "title": "Newer"
+          },
+          "seen": [
+            {
+              "t": "book",
+              "k": "tmp_1y4NwGa6IuGy6OvkLzj0uQ",
+              "version": null,
+              "own": [
+                2
+              ]
+            }
+          ]
+        },
+        "given": {
+          "id": "tmp_1y4NwGa6IuGy6OvkLzj0uQ",
+          "title": "Newer"
+        },
+        "keys": [
+          {
+            "type": "book",
+            "key": "tmp_1y4NwGa6IuGy6OvkLzj0uQ",
+            "role": "changes"
+          }
+        ],
+        "sentAt": null,
+        "outcome": null,
+        "endedAt": null
+      }
+    ],
+    [
+      4,
+      {
+        "id": "Qm3sX0yJkqk1cVb6b1W2xA",
+        "sent": {
+          "seq": 4,
+          "name": "renameBook",
+          "args": {
+            "id": "3",
+            "title": "Taken"
+          }
+        },
+        "given": {
+          "id": 3,
+          "title": "Taken"
+        },
+        "keys": [
+          {
+            "type": "book",
+            "key": "3",
+            "role": "changes"
+          }
+        ],
+        "sentAt": 1798632000010,
+        "outcome": {
+          "seq": 4,
+          "status": "rejected",
+          "error": {
+            "code": "title_taken",
+            "detail": "There is such a title already."
+          }
+        },
+        "endedAt": 1798632000500
+      }
+    ]
+  ]
+}
